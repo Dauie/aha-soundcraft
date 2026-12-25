@@ -7,7 +7,7 @@ pub(super) fn about(app: &mut SoundApp, ctx: &egui::Context) {
         return;
     }
     let tab_id = egui::Id::unique("about_tab");
-    let shown = egui::Window::new(crate::localization::text("About SoundCraft"))
+    let shown = egui::Window::new(crate::localization::text("About Aha Overtone"))
         .id(egui::Id::unique("About SoundCraft"))
         .open(&mut open)
         .default_size(vec2(820.0, 420.0))
@@ -27,17 +27,21 @@ pub(super) fn about(app: &mut SoundApp, ctx: &egui::Context) {
                 1 => crate::credits::contributors_ui(ui),
                 2 => crate::credits::models_ui(ui),
                 _ => {
-                    let channel = crate::os_window::name_for(crate::os_window::identity());
+                    let channel = if crate::os_window::identity() == crate::os_window::LaunchIdentity::NightlyV1 {
+                        "Aha Overtone Nightly"
+                    } else {
+                        "Aha Overtone"
+                    };
                     ui.label(egui::RichText::new(channel).font(bold(22.0)));
                     ui.label(crate::localized_format!("Version {}", crate::build_version()));
                     if crate::os_window::identity() == crate::os_window::LaunchIdentity::NightlyV1 {
-                        ui.label(crate::localization::text("Updated by ArtCraft Launcher."));
-                        ui.hyperlink_to(crate::localization::text("Report a problem"), "https://github.com/storytold/soundcraft/issues");
+                        ui.label(crate::updates_ui::STORE_ONLY);
+                        ui.hyperlink_to(crate::localization::text("Upstream SoundCraft issues"), "https://github.com/storytold/soundcraft/issues");
                     }
-                    ui.label(crate::localization::text("An open-source digital audio workstation from the ArtCraft team."));
+                    ui.label(crate::localization::text("An independent Aha Studio fork of SoundCraft by the ArtCraft team."));
                     ui.label(crate::localization::text("Dual-licensed MIT OR Apache-2.0. Made with Rust and egui."));
-                    ui.hyperlink_to("getartcraft.com/apps/soundcraft", "https://getartcraft.com/apps/soundcraft");
-                    ui.hyperlink_to(crate::localization::text("Join us on Discord"), "https://discord.gg/artcraft");
+                    ui.hyperlink_to("Upstream SoundCraft website", "https://getartcraft.com/apps/soundcraft");
+                    ui.hyperlink_to(crate::localization::text("Upstream ArtCraft Discord"), "https://discord.gg/artcraft");
                 }
             }
         });

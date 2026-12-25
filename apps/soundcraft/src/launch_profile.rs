@@ -12,11 +12,11 @@ use craft_nightly::{AppProfileSpec, Launch, Profile, ProfileError, StartupOption
 
 use crate::build_flavor;
 
-const APP_ID: &str = "soundcraft";
-const DISPLAY_NAME: &str = "SoundCraft";
-const STABLE_DIR_NAMES: &[&str] = &["soundcraft", "SoundCraft"];
-const STABLE_PACKAGE_ID: &str = "ai.storyteller.soundcraft";
-const NIGHTLY_PACKAGE_ID: &str = "ai.storyteller.soundcraft.nightly";
+const APP_ID: &str = "com.ahaos.studio.overtone";
+const DISPLAY_NAME: &str = "Aha Overtone";
+const STABLE_DIR_NAMES: &[&str] = &["soundcraft", "SoundCraft", "ai.storyteller.soundcraft", "ai.storyteller.soundcraft.nightly"];
+const STABLE_PACKAGE_ID: &str = "com.ahaos.studio.overtone";
+const NIGHTLY_PACKAGE_ID: &str = "com.ahaos.studio.overtone.nightly";
 const FORBIDDEN_ENV_VARS: &[&str] = &[crate::env::CONFIG_DIR];
 const PORTABLE_MARKERS: &[&str] = &[crate::config::PORTABLE_MARKER];
 const FOLDER_ONLY_ENTRIES: &[&str] = &["Autosave", "Presets", "Templates", "logs"];
@@ -149,11 +149,11 @@ mod tests {
     #[test]
     fn soundcraft_spec_preserves_stable_fences_and_folder_entries() {
         let spec = spec();
-        assert_eq!(spec.app_id, "soundcraft");
-        assert_eq!(spec.display_name, "SoundCraft");
-        assert_eq!(spec.stable_dir_names, &["soundcraft", "SoundCraft"]);
-        assert_eq!(spec.stable_package_id, "ai.storyteller.soundcraft");
-        assert_eq!(spec.nightly_package_id, "ai.storyteller.soundcraft.nightly");
+        assert_eq!(spec.app_id, "com.ahaos.studio.overtone");
+        assert_eq!(spec.display_name, "Aha Overtone");
+        assert_eq!(spec.stable_dir_names, &["soundcraft", "SoundCraft", "ai.storyteller.soundcraft", "ai.storyteller.soundcraft.nightly"]);
+        assert_eq!(spec.stable_package_id, "com.ahaos.studio.overtone");
+        assert_eq!(spec.nightly_package_id, "com.ahaos.studio.overtone.nightly");
         assert_eq!(spec.profile_root_env, None);
         assert_eq!(spec.forbidden_env_vars, &["SOUNDCRAFT_CONFIG_DIR"]);
         assert_eq!(spec.portable_markers, &["portable.txt"]);

@@ -17,7 +17,7 @@ pub(crate) const CLIP_GAIN_DIALOG_LABEL: &str = "Adjust Clip Gain...";
 
 /// UI-layer commands: (id, label, catalog path or "", shortcut).
 pub const UI_COMMANDS: &[(&str, &str, &str, Option<&str>)] = &[
-    ("app.checkForUpdates", "Check for Updates…", "", None),
+    ("app.checkForUpdates", "Updates via Aha Store", "", None),
     ("ui.dock", "Arrange Panel", "", None),
     ("ui.dock.reset", "Reset Panel Layout", "Window > Reset Panel Layout", None),
     ("window.mix", "Mix", "Window > Mix", Some("Cmd+=")),
@@ -38,7 +38,7 @@ pub const UI_COMMANDS: &[(&str, &str, &str, Option<&str>)] = &[
     ("file.import_audio.cancel", "Cancel Import", "", None),
     ("window.session_info", "Session Info", "", None),
     ("window.audio_health", "Session Audio Health", "", None),
-    ("window.about", "About SoundCraft", "", None),
+    ("window.about", "About Aha Overtone", "", None),
     ("window.close", "Close Window", "Window > Close Window", Some("Cmd+W")),
     ("window.hide_floating", "Hide All Floating Windows", "Window > Hide All Floating Windows", Some("Cmd+Ctrl+W")),
     ("window.plugin", "Show Plugin Window", "", None),
@@ -342,17 +342,13 @@ pub fn menu_bar(app: &mut SoundApp, ui: &mut egui::Ui) {
         ui,
         |ui| {
             egui::MenuBar::new().ui(ui, |ui| {
-                ui.menu_button(crate::localization::text("SoundCraft"), |ui| {
+                ui.menu_button(crate::os_window::name_for(crate::os_window::identity()), |ui| {
                     ui.add_enabled_ui(menu_entries_enabled, |ui| {
-                        if ui.button(crate::localization::text("About SoundCraft")).clicked() {
+                        if ui.button(crate::localization::text("About Aha Overtone")).clicked() {
                             app.ui.show_about = true;
                         }
                         if ui.add_enabled(preferences_enabled, egui::Button::new(crate::localization::text("Preferences..."))).clicked() {
                             let _ = app.run("setup.preferences", json!({"value": true}));
-                        }
-                        // Nightly has no in-app updater: ArtCraft Launcher installs and updates it.
-                        if app.update_services_allowed() && ui.button(crate::localization::text("Check for Updates…")).clicked() {
-                            let _ = app.run("app.checkForUpdates", json!({}));
                         }
                         if ui.button(crate::localization::text("Session Info")).clicked() {
                             app.ui.show_session_info = true;
@@ -723,34 +719,9 @@ fn params_for(path: &str, id: &str) -> Value {
     }
 }
 
-/// `ui.agent_settings`: the agent settings of Preferences › AI Agents (`{connectAgents?,
-/// allowAgentControl?, controlPort?, readRoot?, writeRoot?, whenAppClosed?: launch|headless|error}`);
-/// without params, the settings and where the agents link stands.
-#[cfg(not(target_arch = "wasm32"))]
-fn agent_settings(app: &mut SoundApp, p: &Value) -> Result<Value, String> {
-    // Agent folders in force: an agent's request, or input it queued (clicks through Preferences).
-    // The agent settings choose those folders, so only the person changes them.
-    if p.as_object().is_some_and(|p| !p.is_empty()) && soundcraft_engine::file_access::current().is_some_and(|r| !r.is_local()) {
-        return Err("the agent settings choose the folders agents may use; only the person can change them, in Preferences › AI Agents".into());
-    }
-    // Who lets agents in is the person's own choice: never a control request (any program that can
-    // read the `--control` token could send it) nor the input one queued (a click on the page).
-    let consent = ["connectAgents", "allowAgentControl"].iter().any(|key| p.get(key).is_some());
-    if consent && (app.remote_request || crate::control::gesture_pending(app)) {
-        return Err(
-            "'Let AI agents use this window' and 'Allow Agent Control' let agents in; only the person can change them, in Preferences › AI Agents"
-                .into(),
-        );
-    }
-    match app.agents_mut() {
-        Some(agents) => agents.command(p),
-        None => Err("this window doesn't take agents: only a Stable SoundCraft window with preferences does".into()),
-    }
-}
-
-#[cfg(target_arch = "wasm32")]
+/// No control settings read or write via this compatibility command, even with a supplied link.
 fn agent_settings(_: &mut SoundApp, _: &Value) -> Result<Value, String> {
-    Err("agents work in the desktop app, not in the browser".into())
+    Err("Agent connections are unavailable in this edition.".into())
 }
 
 /// Menu items that open a SoundCraft window when clicked (programmatic calls still run the command).
@@ -1002,15 +973,9 @@ pub fn run_ui_command(app: &mut SoundApp, id: &str, p: &Value) -> Option<Result<
             json!({"language": language.id()})
         }
         "app.checkForUpdates" | "help.checkForUpdates" => {
-            // A Nightly launch has no in-app updater, so say where its updates come from instead of
-            // reporting a check that will never run.
-            if !app.update_services_allowed() {
-                let message = "SoundCraft Nightly is updated by ArtCraft Launcher; this build has no update check".to_owned();
-                app.ui.status = message.clone();
-                return Some(Err(message));
-            }
-            crate::updates_ui::check(app);
-            json!({})
+            let message = crate::updates_ui::STORE_ONLY.to_owned();
+            app.ui.status = message.clone();
+            return Some(Err(message));
         }
         "window.mix" => {
             app.ui.window = MainWindow::Mix;
@@ -1387,18 +1352,12 @@ mod tests {
         assert!(!item_state(&app, "File > Save Session", Some("session.save")).0);
     }
 
-    /// A Nightly launch has no in-app updater: the command says where its updates come from instead
-    /// of reporting a check that can never run, whichever surface (menu, palette, automation) sent it.
     #[test]
-    fn a_nightly_launch_refuses_the_update_check_command() {
+    fn store_edition_refuses_both_update_commands() {
         let mut app = SoundApp::new(soundcraft_engine::Engine::default(), None, Services::default());
-        // Stable, the tests' launch identity, still queues the check.
-        assert!(app.run("app.checkForUpdates", json!({})).is_ok());
-
-        app.set_update_services_for_test(false);
         let refused = app.run("app.checkForUpdates", json!({}));
         let message = refused.unwrap_err();
-        assert!(message.contains("ArtCraft Launcher"), "unexpected refusal: {message}");
+        assert!(message.contains("Aha Store"), "unexpected refusal: {message}");
         assert_eq!(app.ui.status, message);
         assert!(app.run("help.checkForUpdates", json!({})).is_err());
     }

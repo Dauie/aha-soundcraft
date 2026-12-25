@@ -5,6 +5,9 @@ use std::ffi::OsString;
 
 pub const COMPILED: BuildFlavor = if cfg!(soundcraft_nightly_v1) { BuildFlavor::NightlyV1 } else { BuildFlavor::Stable };
 
+/// The installed command, as in `packaging/aha/commands.json`.
+pub const COMMAND: &str = if cfg!(soundcraft_nightly_v1) { "aha-overtone-nightly" } else { "aha-overtone" };
+
 pub fn needs_native_error(flavor: BuildFlavor, desktop_session: bool) -> bool {
     desktop_session && flavor == BuildFlavor::NightlyV1
 }

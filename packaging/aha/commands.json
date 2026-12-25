@@ -1,0 +1,53 @@
+{
+  "editions": [
+    {
+      "aliases": [],
+      "app_id": "com.ahaos.studio.overtone",
+      "channel": "stable",
+      "cli": "aha-overtone-cli",
+      "display": "Aha Overtone",
+      "gui": "aha-overtone",
+      "injected_arguments": [],
+      "linux_commands": [
+        "bin/aha-overtone",
+        "bin/aha-overtone-cli"
+      ],
+      "macos_bundle": "Aha Overtone.app",
+      "macos_main": "Contents/MacOS/aha-overtone",
+      "profile_environment": [],
+      "qualified": false,
+      "upgrade_code": "E9113E60-4852-4717-9137-E7B869F65589",
+      "windows_executables": [
+        "aha-overtone.exe",
+        "aha-overtone-cli.exe"
+      ]
+    },
+    {
+      "aliases": [],
+      "app_id": "com.ahaos.studio.overtone.nightly",
+      "channel": "nightly",
+      "cli": "aha-overtone-nightly-cli",
+      "display": "Aha Overtone Nightly",
+      "gui": "aha-overtone-nightly",
+      "injected_arguments": [],
+      "linux_commands": [
+        "bin/aha-overtone-nightly",
+        "bin/aha-overtone-nightly-cli"
+      ],
+      "macos_bundle": "Aha Overtone Nightly.app",
+      "macos_main": "Contents/MacOS/aha-overtone-nightly",
+      "profile_environment": [],
+      "qualified": false,
+      "upgrade_code": "46255093-0862-49D4-921F-BCD39B0E2DC4",
+      "windows_executables": [
+        "aha-overtone-nightly.exe",
+        "aha-overtone-nightly-cli.exe"
+      ]
+    }
+  ],
+  "schema": 1,
+  "source_targets": {
+    "cli": "soundcraft-cli",
+    "gui": "soundcraft"
+  }
+}

@@ -18,9 +18,8 @@ pub(crate) const RUST_LOG: &str = "RUST_LOG";
 
 /// The variables and their `--help` lines, in the order `--help` lists them.
 pub(crate) const VARS: &[(&str, &str)] = &[
-    // Read by clap (`env =` on `--control`), not by `Env`.
-    ("SOUNDCRAFT_CONTROL_PORT", "The --control fallback: a port or host:port, ignored for another host"),
-    (CONFIG_DIR, "The settings folder (ui.json, Autosave, Presets, Templates, logs); empty: none (unlike the others, where empty counts as unset)"),
+    ("SOUNDCRAFT_CONTROL_PORT", "Unsupported: unset this variable before starting Aha Overtone"),
+    (CONFIG_DIR, "Unsupported: settings are private to this Aha Overtone channel"),
     (NO_PREFS, "1 doesn't read or write preferences and logs to stderr only; 0 or unset is off"),
     (NO_SYSTEM_FONTS, "1 uses the built-in fonts only; 0 or unset is off"),
     (WAYLAND, "Linux: 1 keeps the native Wayland backend instead of XWayland; 0 or unset is off"),
@@ -44,10 +43,7 @@ pub(crate) fn help() -> String {
 /// The app's variables, as read at startup.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct Env {
-    /// The settings folder (ui.json, Autosave, Presets, Templates, logs), resolved once: `SOUNDCRAFT_CONFIG_DIR`,
-    /// else the portable data folder, else the platform's. `None` when the variable is set but
-    /// empty, or no platform folder is available. Every other variable treats empty as unset
-    /// (RFC-0012 rule 1.7); this one doesn't.
+    /// Only the selected Aha profile supplies a settings directory.
     pub(crate) config_dir: Option<PathBuf>,
     pub(crate) no_prefs: Switch,
     pub(crate) no_system_fonts: Switch,
@@ -58,16 +54,16 @@ pub(crate) struct Env {
 impl Env {
     /// Reads the process environment. Call after the logger is installed, so malformed switches are logged.
     pub(crate) fn read() -> Env {
-        Env::from_lookup(|name| std::env::var_os(name))
+        Env::from_lookup(|name| std::env::var_os(name), crate::config::resolve_config_dir())
     }
 
-    pub(crate) fn from_lookup(get: impl Fn(&str) -> Option<OsString>) -> Env {
+    fn from_lookup(get: impl Fn(&str) -> Option<OsString>, config_dir: Option<PathBuf>) -> Env {
         let switch = |name: &str| match get(name) {
             None => Switch::Default,
             Some(v) => Switch::parse(name, Some(&v.to_string_lossy())),
         };
         Env {
-            config_dir: crate::config::resolve_config_dir(&get),
+            config_dir,
             no_prefs: switch(NO_PREFS),
             no_system_fonts: switch(NO_SYSTEM_FONTS),
             #[cfg(any(test, all(unix, not(target_os = "macos"))))]
@@ -102,24 +98,23 @@ pub(crate) fn rust_log() -> Option<String> {
 mod tests {
     use super::*;
 
-    fn lookup(vars: &'static [(&'static str, &'static str)]) -> Env {
-        Env::from_lookup(|name| vars.iter().find(|(n, _)| *n == name).map(|(_, v)| OsString::from(v)))
+    fn lookup(vars: &[(&str, &str)]) -> Env {
+        Env::from_lookup(|name| vars.iter().find(|(n, _)| *n == name).map(|(_, v)| OsString::from(v)), Some(PathBuf::from("fixture")))
     }
 
     #[test]
     fn variables_are_read_into_typed_fields() {
         let env = lookup(&[(CONFIG_DIR, "/c"), (NO_PREFS, "yes"), (NO_SYSTEM_FONTS, "0"), (WAYLAND, "bogus")]);
-        assert_eq!(env.config_dir, Some(PathBuf::from("/c")));
+        assert_eq!(env.config_dir, Some(PathBuf::from("fixture")));
         assert_eq!((env.no_prefs, env.no_system_fonts, env.wayland), (Switch::On, Switch::Off, Switch::Default));
     }
 
     #[test]
-    fn settings_folder_is_resolved_into_env() {
-        // Empty means no folder, even with a platform folder available.
-        assert_eq!(lookup(&[(CONFIG_DIR, ""), ("HOME", "/h"), ("XDG_CONFIG_HOME", "/x")]).config_dir, None);
-        assert_eq!(lookup(&[(CONFIG_DIR, "/c"), ("HOME", "/h")]).config_dir, Some(PathBuf::from("/c")));
-        let unset = lookup(&[("HOME", "/h"), ("APPDATA", "/h"), ("XDG_CONFIG_HOME", "/x")]).config_dir;
-        assert!(unset.is_some_and(|d| d.ends_with("SoundCraft") || d.ends_with("soundcraft") || d.ends_with("SoundCraftData")));
+    fn inherited_locations_cannot_replace_the_selected_root() {
+        for vars in [&[(CONFIG_DIR, ""), ("HOME", "/h")], &[(CONFIG_DIR, "/c"), ("XDG_CONFIG_HOME", "/x")]] {
+            assert_eq!(lookup(vars).config_dir, Some(PathBuf::from("fixture")));
+        }
+        assert!(Env::from_lookup(|_| Some("other".into()), None).config_dir.is_none());
         // Disabling preferences doesn't depend on the folder.
         let env = lookup(&[(CONFIG_DIR, "/c"), (NO_PREFS, "1")]);
         assert!(env.config_dir.is_some() && !env.prefs_enabled());

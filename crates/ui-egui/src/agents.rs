@@ -75,7 +75,7 @@ impl Agents {
             scope_for,
             channel: None,
             scope: None,
-            default_folder: craft_control::agents::default_folder("SoundCraft"),
+            default_folder: None,
         }
     }
 
@@ -118,7 +118,7 @@ impl Agents {
     /// Whether agents may use SoundCraft now: with the `AI-MCP` flag the launcher's switch,
     /// without it SoundCraft's own consent (*Let AI agents use this window*).
     pub fn allowed(&self) -> bool {
-        self.switch.allows(self.connect_agents)
+        false // No inherited consent, even if a link is supplied by a different caller.
     }
 
     /// Saves `settings` and the consent `connect_agents`, and applies them on the next

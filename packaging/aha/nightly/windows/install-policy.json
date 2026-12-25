@@ -1,0 +1,141 @@
+{
+  "extensions": [
+    "UI"
+  ],
+  "icon": "assets/app-icon/soundcraft-nightly.ico",
+  "id": "aha-overtone-nightly",
+  "localization": [],
+  "mode": "dualScope",
+  "name": "Aha Overtone Nightly",
+  "payloads": [
+    "NOTICE",
+    "aha-overtone-nightly-cli.exe",
+    "aha-overtone-nightly.exe"
+  ],
+  "registry": [
+    [
+      "-1",
+      "Software\\Classes\\com.ahaos.studio.overtone.nightly.Audio\\shell\\open\\command",
+      "",
+      "\"[#SoundcraftExe]\" \"%1\""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\com.ahaos.studio.overtone.nightly.Midi\\shell\\open\\command",
+      "",
+      "\"[#SoundcraftExe]\" \"%1\""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.wav\\OpenWithProgids",
+      "com.ahaos.studio.overtone.nightly.Audio",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.aif\\OpenWithProgids",
+      "com.ahaos.studio.overtone.nightly.Audio",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.aiff\\OpenWithProgids",
+      "com.ahaos.studio.overtone.nightly.Audio",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.flac\\OpenWithProgids",
+      "com.ahaos.studio.overtone.nightly.Audio",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.mp3\\OpenWithProgids",
+      "com.ahaos.studio.overtone.nightly.Audio",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.mid\\OpenWithProgids",
+      "com.ahaos.studio.overtone.nightly.Midi",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.midi\\OpenWithProgids",
+      "com.ahaos.studio.overtone.nightly.Midi",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\aha-overtone-nightly.exe",
+      "FriendlyAppName",
+      "Aha Overtone Nightly"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\aha-overtone-nightly.exe\\shell\\open\\command",
+      "",
+      "\"[#SoundcraftExe]\" \"%1\""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\aha-overtone-nightly.exe\\SupportedTypes",
+      ".scraft",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\aha-overtone-nightly.exe\\SupportedTypes",
+      ".wav",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\aha-overtone-nightly.exe\\SupportedTypes",
+      ".aif",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\aha-overtone-nightly.exe\\SupportedTypes",
+      ".aiff",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\aha-overtone-nightly.exe\\SupportedTypes",
+      ".flac",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\aha-overtone-nightly.exe\\SupportedTypes",
+      ".mp3",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\aha-overtone-nightly.exe\\SupportedTypes",
+      ".mid",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\aha-overtone-nightly.exe\\SupportedTypes",
+      ".midi",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\aha-overtone-nightly.exe",
+      "",
+      "[#SoundcraftExe]"
+    ]
+  ],
+  "sources": [
+    "aha-overtone-nightly.wxs"
+  ],
+  "upgradeCode": "46255093-0862-49D4-921F-BCD39B0E2DC4"
+}

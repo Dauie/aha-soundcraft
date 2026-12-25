@@ -36,13 +36,16 @@ fn main() {
     println!("cargo:rerun-if-env-changed=SOUNDCRAFT_OVERRIDE_VERSION");
     let built_version = if nightly {
         // The feed identity is SOUNDCRAFT_VERSION. The packaging scripts (packaging/env.sh and the
-        // Linux package.sh, inherited from PhotoCraft) set the same value as
-        // SOUNDCRAFT_OVERRIDE_VERSION, which is accepted as the one alias so both agree.
-        let identity = std::env::var("SOUNDCRAFT_VERSION").or_else(|_| std::env::var("SOUNDCRAFT_OVERRIDE_VERSION"));
-        match identity {
-            Ok(version) if build_channel::is_nightly_version(&version) => version,
-            _ => {
-                eprintln!("nightly-v1 requires an explicit SOUNDCRAFT_VERSION feed identity (SOUNDCRAFT_OVERRIDE_VERSION is accepted)");
+        // Linux package.sh, inherited from PhotoCraft) set SOUNDCRAFT_OVERRIDE_VERSION. When both are
+        // set they must match.
+        let feed = build_channel::nightly_feed([
+            ("SOUNDCRAFT_VERSION", std::env::var("SOUNDCRAFT_VERSION")),
+            ("SOUNDCRAFT_OVERRIDE_VERSION", std::env::var("SOUNDCRAFT_OVERRIDE_VERSION")),
+        ]);
+        match feed {
+            Ok(version) => version,
+            Err(message) => {
+                eprintln!("{message}");
                 std::process::exit(1);
             }
         }
@@ -55,16 +58,15 @@ fn main() {
     }
     let mut res = winresource::WindowsResource::new();
     res.set_icon(build_channel::windows_icon_path(nightly))
-        .set("ProductName", if nightly { "SoundCraft Nightly" } else { "SoundCraft" })
-        .set("FileDescription", if nightly { "SoundCraft Nightly digital audio workstation" } else { "SoundCraft digital audio workstation" })
-        .set("CompanyName", "Learning Machines LLC")
+        .set("ProductName", if nightly { "Aha Overtone Nightly" } else { "Aha Overtone" })
+        .set("FileDescription", if nightly { "Aha Overtone Nightly digital audio workstation" } else { "Aha Overtone digital audio workstation" })
+        .set("CompanyName", "Aha Studio contributors")
         .set("LegalCopyright", "Copyright (c) the SoundCraft authors. MIT OR Apache-2.0.")
-        .set("OriginalFilename", "soundcraft.exe")
-        .set("InternalName", "soundcraft");
-    if nightly {
-        // The Launcher verifies the PE ProductVersion against the exact feed identity, not FileVersion.
-        res.set("ProductVersion", &built_version);
-    }
+        .set("OriginalFilename", if nightly { "aha-overtone-nightly.exe" } else { "aha-overtone.exe" })
+        .set("InternalName", if nightly { "aha-overtone-nightly" } else { "aha-overtone" });
+    // Explicit for both channels; the launch protocol still uses the original CLI name.
+    res.set("ProductVersion", &built_version);
+    res.set("Comments", if nightly { "aha-overtone-nightly/nightly-v1" } else { "aha-overtone/stable" });
     if let Err(e) = res.compile() {
         if std::env::var_os("SOUNDCRAFT_REQUIRE_WINRES").is_some() {
             // The workspace denies `clippy::panic`, build scripts included: stop the build with

@@ -37,8 +37,7 @@ impl Platform {
 /// The Stable settings folder from the process environment, beside this executable: what
 /// `soundcraft-cli mcp` reads the app's agent settings and connection file from.
 pub fn config_dir() -> Option<PathBuf> {
-    let exe = std::env::current_exe().ok();
-    config_dir_with(Platform::current(), |name| std::env::var_os(name), exe.as_deref().and_then(Path::parent))
+    None // The CLI cannot infer the desktop profile or portable state.
 }
 
 /// The Stable settings folder, resolved from the variable lookup `env`. A nonempty

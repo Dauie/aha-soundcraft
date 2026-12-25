@@ -4,7 +4,7 @@
 //! `class:`, #6697). Without one the app id is empty.
 
 /// Matches the `.desktop` file and hicolor icon name, so Wayland docks pick up the icon.
-pub const APP_ID: &str = "ai.storyteller.soundcraft";
+pub const APP_ID: &str = "com.ahaos.studio.overtone";
 
 /// Immutable startup identity. The desktop selects it before any UI/runtime service is created.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -33,7 +33,7 @@ pub fn identity() -> LaunchIdentity {
 pub const fn id_for(identity: LaunchIdentity) -> &'static str {
     match identity {
         LaunchIdentity::Stable => APP_ID,
-        LaunchIdentity::NightlyV1 => "ai.storyteller.soundcraft.nightly-v1",
+        LaunchIdentity::NightlyV1 => "com.ahaos.studio.overtone.nightly",
     }
 }
 
@@ -43,13 +43,14 @@ pub fn app_id() -> &'static str {
 
 pub const fn name_for(identity: LaunchIdentity) -> &'static str {
     match identity {
-        LaunchIdentity::Stable => "SoundCraft",
-        LaunchIdentity::NightlyV1 => "SoundCraft Nightly",
+        LaunchIdentity::Stable => "Aha Overtone",
+        LaunchIdentity::NightlyV1 => "Aha Overtone Nightly",
     }
 }
 
-pub const fn stable_services_for(identity: LaunchIdentity) -> bool {
-    matches!(identity, LaunchIdentity::Stable)
+pub const fn stable_services_for(_identity: LaunchIdentity) -> bool {
+    // Upstream update/control/agent services are unavailable in both Aha channels.
+    false
 }
 
 pub fn stable_services_allowed() -> bool {
@@ -65,7 +66,7 @@ pub fn builder() -> egui::ViewportBuilder {
 mod tests {
     #[test]
     fn extra_windows_carry_the_app_id() {
-        assert_eq!(super::builder().app_id.as_deref(), Some("ai.storyteller.soundcraft"));
+        assert_eq!(super::builder().app_id.as_deref(), Some("com.ahaos.studio.overtone"));
     }
 }
 
@@ -76,7 +77,22 @@ mod profile_tests {
     fn nightly_identity_is_distinct_and_never_enables_stable_services() {
         assert_eq!(id_for(LaunchIdentity::Stable), APP_ID);
         assert_ne!(id_for(LaunchIdentity::NightlyV1), APP_ID);
-        assert!(stable_services_for(LaunchIdentity::Stable));
+        assert!(!stable_services_for(LaunchIdentity::Stable));
         assert!(!stable_services_for(LaunchIdentity::NightlyV1));
     }
+}
+
+#[cfg(test)]
+#[test]
+fn studio_channel_names_are_exact() {
+    assert_eq!(name_for(LaunchIdentity::Stable), "Aha Overtone");
+    assert_eq!(name_for(LaunchIdentity::NightlyV1), "Aha Overtone Nightly");
+}
+
+#[test]
+fn studio_window_and_bundle_ids_match_the_edition() {
+    assert_eq!(id_for(LaunchIdentity::Stable), "com.ahaos.studio.overtone");
+    assert_eq!(id_for(LaunchIdentity::NightlyV1), "com.ahaos.studio.overtone.nightly");
+    assert_eq!(name_for(LaunchIdentity::Stable), "Aha Overtone");
+    assert_eq!(name_for(LaunchIdentity::NightlyV1), "Aha Overtone Nightly");
 }

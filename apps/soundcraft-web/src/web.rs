@@ -20,12 +20,16 @@ fn browser_language() -> Language {
 }
 
 pub fn start() {
+    if !crate::aha_handoff::accepts_page() {
+        crate::aha_handoff::started(false);
+        return;
+    }
     eframe::WebLogger::init(log::LevelFilter::Info).ok();
     io::set_deliver(download);
     wasm_bindgen_futures::spawn_local(async {
         let _language = localization::enter(browser_language());
         if let Some(el) = web_sys::window().and_then(|w| w.document()).and_then(|d| d.get_element_by_id(LOADING_ID)) {
-            el.set_text_content(Some(localization::text("Loading SoundCraft…")));
+            el.set_text_content(Some(localization::text("Loading Aha Overtone…")));
         }
         let Some(document) = web_sys::window().and_then(|w| w.document()) else {
             log::error!("no document");
@@ -57,12 +61,13 @@ pub fn start() {
                 }),
             )
             .await;
+        crate::aha_handoff::started(result.is_ok());
         if let Some(el) = document.get_element_by_id(LOADING_ID) {
             match result {
                 Ok(()) => el.remove(),
                 Err(e) => el.set_text_content(Some(&format!(
                     "{} {}",
-                    localized_format!("SoundCraft failed to start: {}", format!("{e:?}")),
+                    localized_format!("Aha Overtone failed to start: {}", format!("{e:?}")),
                     localization::text("A browser with WebGPU or WebGL2 is required.")
                 ))),
             }
@@ -237,6 +242,7 @@ impl eframe::App for WebShell {
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.app.ui(ui);
+        crate::aha_handoff::after_editor(ui);
     }
 }
 
