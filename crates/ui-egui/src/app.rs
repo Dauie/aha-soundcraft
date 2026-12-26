@@ -92,6 +92,7 @@ impl SoundApp {
             edit_scroll_into_view: None,
             mix_scroll_into_view: None,
             synthetic: Vec::new(),
+            keystrokes: Default::default(),
             synthetic_batch: None,
             synthetic_pointer_active: false,
             synthetic_modifiers: None,

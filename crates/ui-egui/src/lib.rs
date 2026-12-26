@@ -19,6 +19,7 @@ pub mod fonts;
 pub mod framework;
 pub mod icons;
 pub mod import;
+pub mod keystrokes;
 pub mod localization;
 #[cfg(any(unix, windows))]
 pub mod media_catalog;
@@ -648,6 +649,8 @@ pub struct SoundApp {
     pub(crate) edit_scroll_into_view: Option<TrackId>,
     pub(crate) mix_scroll_into_view: Option<TrackId>,
     pub synthetic: Vec<egui::Event>,
+    /// Hands the keys of a slow frame over in steps, so that fast typing loses none.
+    pub(crate) keystrokes: keystrokes::Keystrokes,
     /// The one synthetic batch handed to egui and not yet applied by a settled UI pass. Hidden
     /// logic-only ticks neither apply nor drop it.
     synthetic_batch: Option<Vec<egui::Event>>,

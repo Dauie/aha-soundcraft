@@ -14,6 +14,8 @@ impl SoundApp {
         // copy appended last time before appending the still-pending batch again: otherwise a
         // single queued key press would arrive once per hidden tick and run N times on restore.
         self.remove_injected(raw);
+        // Fast typing: keys that open, close or leave something each get a frame of their own.
+        self.keystrokes.hand_over(ctx, raw, crate::keystrokes::Place::of(ctx));
         self.release_scripted_modifiers(ctx, &mut raw.events);
         self.host_keys_down = None;
         // An expired key/scroll batch was already stripped from the retained input above. A UI
