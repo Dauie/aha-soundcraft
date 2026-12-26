@@ -32,7 +32,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "−∞" => "−∞",
         "⬆" => "⬆",
         "<factory default>" => "<padrão de fábrica>",
-        "About SoundCraft" => "Sobre o SoundCraft",
+        "About Aha Overtone" => "Sobre o Aha Overtone",
         "Add" => "Adicionar",
         "Add a row below" => "Adicionar uma linha abaixo",
         "Adds ±1 LSB triangular dither when writing 16- or 24-bit files. Leave it off when the master chain already dithers." => {
@@ -278,7 +278,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Show track names" => "Mostrar nomes das faixas",
         "Smart Tool (F6+F7 / F7+F8)" => "Ferramenta inteligente (F6+F7 / F7+F8)",
         "Sort" => "Ordenar",
-        "SoundCraft" => "SoundCraft",
+        "Aha Overtone" => "Aha Overtone",
         "Spot to where it was recorded" => "Posicionar no ponto em que foi gravado",
         "Start" => "Início",
         "Start from the demo session" => "Começar pela sessão de demonstração",
@@ -620,9 +620,9 @@ fn menu_translate(source: &str) -> Option<&'static str> {
         "Lower Dock" => "Painel inferior",
         "MIDI" => "MIDI",
         "Audio" => "Áudio",
-        "SoundCraft Session" => "Sessão do SoundCraft",
-        "Loading SoundCraft…" => "Carregando o SoundCraft…",
-        "SoundCraft failed to start: {}" => "Falha ao iniciar o SoundCraft: {}",
+        "Aha Overtone Session" => "Sessão do Aha Overtone",
+        "Loading Aha Overtone…" => "Carregando o Aha Overtone…",
+        "Aha Overtone failed to start: {}" => "Falha ao iniciar o Aha Overtone: {}",
         "A browser with WebGPU or WebGL2 is required." => "É necessário um navegador com WebGPU ou WebGL2.",
         "Download failed: {}" => "Falha no download: {}",
         "MIDI Beat Clock..." => "Relógio de batida MIDI...",
@@ -1411,8 +1411,8 @@ fn menu_translate(source: &str) -> Option<&'static str> {
         "Timecode rate" => "Taxa de timecode",
         "Triplet" => "Tercina",
         "Type" => "Tipo",
-        "Use Reconnect audio device in Setup › Playback Engine, or restart SoundCraft." => {
-            "Use Reconectar dispositivo de áudio em Configurar › Mecanismo de reprodução, ou reinicie o SoundCraft."
+        "Use Reconnect audio device in Setup › Playback Engine, or restart Aha Overtone." => {
+            "Use Reconectar dispositivo de áudio em Configurar › Mecanismo de reprodução, ou reinicie o Aha Overtone."
         }
         "Use Reconnect audio device in Setup › Playback Engine." => "Use Reconectar dispositivo de áudio em Configurar › Mecanismo de reprodução.",
         "Whole note" => "Nota inteira",
@@ -1706,11 +1706,11 @@ fn menu_translate(source: &str) -> Option<&'static str> {
         "Recovered “{name}”, but {n} audio file(s) are missing. Save it to keep the changes." => {
             "Recuperada “{name}”, mas {n} arquivo(s) de áudio estão ausentes. Salve para manter as alterações."
         }
-        "SoundCraft hit an internal error (see the log). Your changes were autosaved: save them, then restart SoundCraft." => {
-            "O SoundCraft encontrou um erro interno (consulte o registro). Suas alterações foram salvas automaticamente: salve-as e reinicie o SoundCraft."
+        "Aha Overtone hit an internal error (see the log). Your changes were autosaved: save them, then restart Aha Overtone." => {
+            "O Aha Overtone encontrou um erro interno (consulte o registro). Suas alterações foram salvas automaticamente: salve-as e reinicie o Aha Overtone."
         }
-        "SoundCraft hit an internal error (see the log). Restart SoundCraft to be safe." => {
-            "O SoundCraft encontrou um erro interno (consulte o registro). Reinicie o SoundCraft para garantir."
+        "Aha Overtone hit an internal error (see the log). Restart Aha Overtone to be safe." => {
+            "O Aha Overtone encontrou um erro interno (consulte o registro). Reinicie o Aha Overtone para garantir."
         }
         "Panel layout could not be restored: {error}" => "Não foi possível restaurar o layout dos painéis: {error}",
         "Panel move was not applied: {error}" => "Não foi possível aplicar a movimentação do painel: {error}",
@@ -1726,7 +1726,7 @@ fn menu_translate(source: &str) -> Option<&'static str> {
         "Suspend All Groups" => "Suspender todos os grupos",
         "Type to search preferences" => "Digite para pesquisar as preferências",
         "{name} loaded into the sampler" => "{name} carregado no sampler",
-        "SoundCraft Preferences" => "Preferências do SoundCraft",
+        "Aha Overtone Preferences" => "Preferências do Aha Overtone",
         "This preference is not available yet." => "Esta preferência ainda não está disponível.",
         "Additional Empty Bars in the Score Editor" => "Compassos vazios adicionais no editor de partitura",
         "Add New Playlists" => "Adicionar novas playlists",
@@ -2361,11 +2361,11 @@ error_templates! {
     "no track" => "nenhuma pista",
     "not a MIDI clip" => "não é um clipe MIDI",
     "not a MIDI or instrument track" => "não é uma pista MIDI ou de instrumento",
-    "not a SoundCraft clip group file" => "não é um arquivo de grupo de clipes do SoundCraft",
+    "not an Aha Overtone clip group file" => "não é um arquivo de grupo de clipes do Aha Overtone",
     "not a clip group file: {why}" => "não é um arquivo de grupo de clipes: {why}",
     "not a regular file" => "não é um arquivo comum",
-    "not a take SoundCraft recorded" => "não é uma tomada gravada pelo SoundCraft",
-    "not in a folder SoundCraft records into" => "não está em uma pasta em que o SoundCraft grava",
+    "not a take Aha Overtone recorded" => "não é uma tomada gravada pelo Aha Overtone",
+    "not in a folder Aha Overtone records into" => "não está em uma pasta em que o Aha Overtone grava",
     "nothing to clear: pass `clips` or `sources`, or select them in the Clip List" => "nada para limpar: informe `clips` ou `sources`, ou selecione-os na Lista de clipes",
     "nothing to import" => "nada para importar",
     "nothing to move into that folder" => "nada para mover para essa pasta",
@@ -2449,7 +2449,7 @@ error_templates! {
     "{name}: file is too large to import" => "{name}: o arquivo é grande demais para importar",
     "{name}: no audio" => "{name}: sem áudio",
     "{name}: too long for a sample (ten minutes of 192 kHz stereo at most)" => "{name}: longo demais para um sample (no máximo dez minutos de estéreo a 192 kHz)",
-    "{path}: not a SoundCraft track preset" => "{path}: não é um preset de pista do SoundCraft",
+    "{path}: not an Aha Overtone track preset" => "{path}: não é um preset de pista do Aha Overtone",
     "{path}: not a regular file" => "{path}: não é um arquivo comum",
     "{path}: too large to import" => "{path}: grande demais para importar",
     "{name} (video): {why}" => "{name} (vídeo): {why}",

@@ -33,10 +33,12 @@ pub fn start() {
         }
         let Some(document) = web_sys::window().and_then(|w| w.document()) else {
             log::error!("no document");
+            crate::aha_handoff::started(false);
             return;
         };
         let Some(canvas) = document.get_element_by_id(CANVAS_ID).and_then(|e| e.dyn_into::<web_sys::HtmlCanvasElement>().ok()) else {
             log::error!("missing <canvas id=\"{CANVAS_ID}\">");
+            crate::aha_handoff::started(false);
             return;
         };
         let mut options = eframe::WebOptions::default();
@@ -115,7 +117,7 @@ impl Purpose {
 
     fn filter(self) -> (String, Vec<&'static str>) {
         match self {
-            Self::Session => (localization::text("SoundCraft Session").to_owned(), SESSION_EXTS.to_vec()),
+            Self::Session => (localization::text("Aha Overtone Session").to_owned(), SESSION_EXTS.to_vec()),
             Self::Audio => (localization::text("Audio").to_owned(), craft_audio::DECODE_EXTENSIONS.to_vec()),
             Self::Midi => (localization::text("MIDI").to_owned(), MIDI_EXTS.to_vec()),
         }
@@ -231,6 +233,8 @@ impl eframe::App for WebShell {
         // A prompt opened during this frame becomes a picker on the next one.
         self.take_path_prompt(ctx);
         self.app.close_path(ctx);
+        // Closing or reloading the tab asks first while the session is unsaved.
+        craft_quit::web::hold_leave(self.app.has_unsaved_changes());
     }
 
     /// Forward raw input to the shared app hook so scripted gestures and host-key protection behave like the desktop

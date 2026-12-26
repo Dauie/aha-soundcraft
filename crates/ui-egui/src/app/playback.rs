@@ -190,7 +190,7 @@ impl SoundApp {
         // starts: the recorder, MIDI, the transport, the autosave and the session stay as they are.
         if self.take_plan.is_some() {
             let why = crate::localization::text(
-                "Cannot record: the last take couldn't be read from its Media Folder and is still waiting to be placed. Reconnect the folder, then quit SoundCraft and open it again to recover that take before recording another.",
+                "Cannot record: the last take couldn't be read from its Media Folder and is still waiting to be placed. Reconnect the folder, then quit Aha Overtone and open it again to recover that take before recording another.",
             );
             self.ui.status = why.into();
             return;

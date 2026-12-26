@@ -707,7 +707,7 @@ pub(crate) fn builtin_theme() -> ThemeDef {
     let light_status = status(&l);
     ThemeDef {
         id: ThemeId::parse("soundcraft").unwrap_or_else(|_| ThemeId::suite_default()),
-        name: "SoundCraft".to_owned(),
+        name: "Aha Overtone".to_owned(),
         version: 1,
         seeds: Seeds { neutral: to_rgba(d.panel_bg), accent: to_rgba(d.accent), status: status(&d) },
         mode_seeds: ModeSeeds {

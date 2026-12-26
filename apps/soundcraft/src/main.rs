@@ -194,7 +194,7 @@ fn open_dialog(name: &str, extensions: &[&str]) -> rfd::FileDialog {
 /// The files an open dialog offers for `purpose`, a command that reads one: what they are called, and their extensions.
 fn open_filter(purpose: &str) -> (&'static str, &'static [&'static str]) {
     match purpose {
-        "session.open" | "session.new" | "file.import_session_data" => ("SoundCraft Session", &["scraft"]),
+        "session.open" | "session.new" | "file.import_session_data" => ("Aha Overtone Session", &["scraft"]),
         "file.import_aaf" => ("AAF session data", &["aaf"]),
         "file.import_midi" => ("MIDI", &["mid", "midi", "smf"]),
         "file.import_video" => ("Video", &["mp4", "mov", "m4v", "mkv", "webm"]),
@@ -237,7 +237,7 @@ fn save_filter(purpose: &str) -> Option<(&'static str, &'static [&'static str])>
         "file.print_score" => Some(("SVG", &["svg"])),
         "file.export_clip_groups" => Some(("Clip Groups", &[soundcraft_engine::clip_group_file::EXTENSION])),
         "track.save_preset" => None,
-        _ => Some(("SoundCraft Session", &["scraft"])),
+        _ => Some(("Aha Overtone Session", &["scraft"])),
     }
 }
 
@@ -547,7 +547,7 @@ fn main() -> eframe::Result {
             options,
             Box::new(|cc| match create_app.borrow_mut().take() {
                 Some(create_app) => create_app(cc),
-                None => Err("SoundCraft's window was already created".into()),
+                None => Err("Aha Overtone's window was already created".into()),
             }),
         )
     };

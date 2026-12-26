@@ -510,7 +510,7 @@ fn unfinished_takes(
 /// later: the Media Catalog is off, its folder is there but not one of `media` (the connected
 /// Media Folders in use), or its folder isn't connected. `None` when no later recovery can
 /// repair it: its folder is connected and listed, and the file is there but isn't usable (not a
-/// regular file, or not a take SoundCraft recorded, such as one cut short before its header was
+/// regular file, or not a take Aha Overtone recorded, such as one cut short before its header was
 /// whole), so keeping the plan would only ask again at every launch.
 fn why_kept(e: &Engine, file: &Path, media: &[PathBuf], err: &std::io::Error) -> Option<PlanKept> {
     #[cfg(any(unix, windows))]
@@ -631,10 +631,10 @@ fn repair_take(path: &Path, file: &Path, folders: &[PathBuf], channels: usize, r
     }
     let folder = file.parent().and_then(|d| std::fs::canonicalize(d).ok());
     if !folder.is_some_and(|d| folders.contains(&d)) {
-        return Err(refuse("not in a folder SoundCraft records into"));
+        return Err(refuse("not in a folder Aha Overtone records into"));
     }
     // A WAV header holds no more channels than this: the plan is damaged.
-    let channels = u16::try_from(channels).map_err(|_| refuse("not a take SoundCraft recorded"))?;
+    let channels = u16::try_from(channels).map_err(|_| refuse("not a take Aha Overtone recorded"))?;
     let header = |frames| take_header(path, rate, channels, frames);
     let block = u64::from(channels.max(1)) * 4;
     let expected = header(0)?;
@@ -644,8 +644,8 @@ fn repair_take(path: &Path, file: &Path, folders: &[PathBuf], channels: usize, r
     // away) says nothing about the file, so it stays a failure a later recovery may get past.
     match std::io::Read::read_exact(&mut f, &mut head) {
         Ok(()) if is_take_header(&head, block, header) => {}
-        Ok(()) => return Err(refuse("not a take SoundCraft recorded")),
-        Err(e) if e.kind() == std::io::ErrorKind::UnexpectedEof => return Err(refuse("not a take SoundCraft recorded")),
+        Ok(()) => return Err(refuse("not a take Aha Overtone recorded")),
+        Err(e) if e.kind() == std::io::ErrorKind::UnexpectedEof => return Err(refuse("not a take Aha Overtone recorded")),
         Err(e) => return Err(e),
     }
     let audio = f.metadata()?.len().saturating_sub(expected.len() as u64);

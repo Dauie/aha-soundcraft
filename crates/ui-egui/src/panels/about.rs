@@ -8,7 +8,7 @@ pub(super) fn about(app: &mut SoundApp, ctx: &egui::Context) {
     }
     let tab_id = egui::Id::unique("about_tab");
     let shown = egui::Window::new(crate::localization::text("About Aha Overtone"))
-        .id(egui::Id::unique("About SoundCraft"))
+        .id(egui::Id::unique("About Aha Overtone"))
         .open(&mut open)
         .default_size(vec2(820.0, 420.0))
         .collapsible(false)
@@ -40,7 +40,10 @@ pub(super) fn about(app: &mut SoundApp, ctx: &egui::Context) {
                     }
                     ui.label(crate::localization::text("An independent Aha Studio fork of SoundCraft by the ArtCraft team."));
                     ui.label(crate::localization::text("Dual-licensed MIT OR Apache-2.0. Made with Rust and egui."));
-                    ui.hyperlink_to("Upstream SoundCraft website", "https://getartcraft.com/apps/soundcraft");
+                    ui.hyperlink_to("Original SoundCraft website", "https://getartcraft.com/apps/soundcraft");
+                    ui.hyperlink_to("Original SoundCraft source", "https://github.com/storytold/soundcraft");
+                    // Community pages are left out of the browser edition.
+                    #[cfg(not(target_arch = "wasm32"))]
                     ui.hyperlink_to(crate::localization::text("Upstream ArtCraft Discord"), "https://discord.gg/artcraft");
                 }
             }
