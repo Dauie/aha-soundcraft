@@ -15,7 +15,11 @@ fn palette_open_on(track: &str) -> (Harness<'static, SoundApp>, TrackId) {
 }
 
 fn palette_open_on_screen(track: &str, screen: egui::Vec2) -> (Harness<'static, SoundApp>, TrackId) {
-    let mut app = SoundApp::new(soundcraft_engine::demo::demo_engine(), None, Services::default());
+    let app = SoundApp::new(soundcraft_engine::demo::demo_engine(), None, Services::default());
+    palette_harness(app, track, screen)
+}
+
+fn palette_harness(mut app: SoundApp, track: &str, screen: egui::Vec2) -> (Harness<'static, SoundApp>, TrackId) {
     let id = app.engine.session().tracks.iter().find(|t| t.name == track).map(|t| t.id).unwrap();
     app.engine.session_mut().edit.selected_tracks = vec![id];
     app.ui.show_color_palette = true;
@@ -64,6 +68,40 @@ fn arrow_keys_walk_the_swatches_and_space_colours_the_track() {
     );
     assert_eq!(h.get_by_role_and_label(Role::Button, "Color 3, row 2").accesskit_node().toggled(), Some(Toggled::False));
     assert_eq!(focused_name(&h).as_deref(), Some("Color 2, row 2"), "the focus stays on the swatch");
+}
+
+#[test]
+fn native_tab_end_and_return_choose_a_track_swatch_without_waiting() {
+    let mut app = SoundApp::new(soundcraft_engine::Engine::default(), None, Services::default());
+    app.run("track.new", serde_json::json!({"name": "Test track"})).unwrap();
+    app.engine.session_mut().tracks[0].color = [86, 132, 214];
+    let (mut h, track) = palette_harness(app, "Test track", vec2(1600.0, 1000.0));
+    h.get_by_role_and_label(Role::Button, "Color 1, row 1").focus();
+    h.run_steps(2);
+    assert_eq!(focused_name(&h).as_deref(), Some("Color 1, row 1"));
+
+    let tap = |h: &mut Harness<'_, SoundApp>, key, modifiers| {
+        let mut raw = std::mem::take(h.input_mut());
+        raw.events.extend([
+            Event::ModifiersChanged(modifiers),
+            Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers },
+            Event::Key { key, physical_key: None, pressed: false, repeat: false, modifiers },
+            Event::ModifiersChanged(Modifiers::NONE),
+        ]);
+        let ctx = h.ctx.clone();
+        h.state_mut().raw_input_hook(&ctx, &mut raw);
+        *h.input_mut() = raw;
+        h.step();
+    };
+    tap(&mut h, Key::Tab, Modifiers::NONE);
+    assert_eq!(focused_name(&h).as_deref(), Some("Color 2, row 1"));
+    tap(&mut h, Key::Tab, Modifiers::SHIFT);
+    assert_eq!(focused_name(&h).as_deref(), Some("Color 1, row 1"));
+    tap(&mut h, Key::End, Modifiers::NONE);
+    tap(&mut h, Key::Enter, Modifiers::NONE);
+    assert_eq!(focused_name(&h).as_deref(), Some("Color 23, row 1"));
+    assert_eq!(h.state().engine.session().track(track).map(|t| t.color), palette_color(0, 22));
+    assert!(!h.state().engine.transport.playing);
 }
 
 #[test]
