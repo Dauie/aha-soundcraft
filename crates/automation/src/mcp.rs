@@ -25,7 +25,7 @@ command: call `list_commands` to discover ids and their params, then `execute` (
 (integers), `{\"seconds\": x}`, or time strings like \"bars_beats:5|1|000\" / \"0:12.500\". MIDI ticks are 960 per quarter \
 note (3840 per 4/4 bar). Tracks are referenced by id \
 or name. Verify your work with `inspect_session` (tracks, clips, mixer, automation, markers, selection). Programmatic \
-calls never open dialogs. Tools marked APP_ONLY need the open SoundCraft window (plain `soundcraft-cli mcp` while SoundCraft lets agents in: without the suite's AI-MCP flag, Let AI agents use this window and Allow Agent Control on Preferences › AI Agents; with it, the ArtCraft Launcher's Settings › AI agents switch). `agent_folders` says where files may be opened and saved.";
+calls never open dialogs. Tools marked APP_ONLY need an open Aha Overtone window. `agent_folders` says where files may be opened and saved.";
 
 struct SoundcraftTools<B: Backend> {
     backend: B,
@@ -336,7 +336,7 @@ impl<B: Backend> SoundcraftTools<B> {
 
 impl<B: Backend> Tools for SoundcraftTools<B> {
     fn instructions(&self) -> String {
-        format!("{INSTRUCTIONS}\nBackend: {}.", self.backend.describe())
+        format!("{INSTRUCTIONS}\n{}\nBackend: {}.", crate::EXPLICIT_WINDOW_HELP, self.backend.describe())
     }
 
     fn list(&mut self) -> Vec<Value> {
@@ -528,6 +528,11 @@ mod tests {
             assert_eq!(replies[i]["id"], i + 1);
             assert_eq!(replies[i]["result"]["protocolVersion"], *version);
             assert_eq!(replies[i]["result"]["serverInfo"]["name"], "soundcraft");
+            let instructions = replies[i]["result"]["instructions"].as_str().unwrap();
+            assert!(instructions.contains("Stable Aha Overtone with `--control <port>`"), "{instructions}");
+            assert!(instructions.contains("`aha-overtone-cli mcp --connect <port>`"), "{instructions}");
+            assert!(instructions.contains("Plain MCP stays headless."), "{instructions}");
+            assert!(!instructions.contains("Launcher") && !instructions.contains("Preferences"), "{instructions}");
         }
         let fallback = &replies[craft_mcp_server::SUPPORTED_VERSIONS.len()];
         assert_eq!(fallback["id"], 99);

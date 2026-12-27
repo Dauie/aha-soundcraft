@@ -247,6 +247,33 @@ fn mcp_options_for_the_window() {
     }
 }
 
+/// The real binary reports headless file authority with and without explicit roots, independently
+/// of launcher consent or discovery.
+#[test]
+fn mcp_agent_folders_reports_unrestricted_or_explicit_roots() {
+    let base = tmpdir("reported-roots");
+    let (read, write) = (base.join("read"), base.join("elsewhere"));
+    for dir in [&read, &write] {
+        std::fs::create_dir_all(dir).unwrap();
+    }
+    let calls = [("agent_folders", serde_json::json!({}))];
+    let answer = |args: &[&str]| {
+        let (success, stderr, replies) = mcp_session(args, &calls);
+        assert!(success, "{stderr}");
+        assert_eq!(replies[0]["result"]["isError"], false, "{}", replies[0]);
+        serde_json::from_str::<Value>(text(&replies[0])).unwrap()
+    };
+    let plain = answer(&[]);
+    assert_eq!(plain["unrestricted"], true, "plain: {plain}");
+    assert!(plain["read_folder"].is_null() && plain["write_folder"].is_null(), "plain: {plain}");
+
+    let rooted = answer(&["--automation-read-root", read.to_str().unwrap(), "--automation-write-root", write.to_str().unwrap()]);
+    assert_ne!(rooted["unrestricted"], true, "rooted: {rooted}");
+    assert_eq!(rooted["write_folder"].as_str(), resolved(&write).to_str(), "rooted: {rooted}");
+    assert_eq!(rooted["read_folder"].as_str(), resolved(&read).to_str(), "rooted: {rooted}");
+    std::fs::remove_dir_all(base).unwrap();
+}
+
 #[test]
 fn plain_mcp_ignores_the_original_settings_variable() {
     let dir = tmpdir("old-mcp-settings");

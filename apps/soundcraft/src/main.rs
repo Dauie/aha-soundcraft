@@ -1,10 +1,12 @@
 //! SoundCraft desktop app.
 //!
-//! Usage: `soundcraft [--demo] [--control <port>] [--no-audio] [session.scraft | audio files…]`; `soundcraft --help` lists the flags and `SOUNDCRAFT_CONTROL_PORT`.
+//! Usage: `soundcraft [--demo] [--control <port>] [--no-audio] [session.scraft | audio files…]`.
 //!
-//! `--control <port>` (or `SOUNDCRAFT_CONTROL_PORT`) starts a localhost JSON-lines control server
-//! (`0` picks a free port and prints it): `{"id":1,"method":"ui.inspect","params":{}}` →
-//! `{"id":1,"ok":true,"result":…}`, after signing in with the run's token (see [`control_server`]).
+//! In Stable, only `--control <port>` starts the localhost JSON-lines control server for this run.
+//! `--control 0` picks a free port; the app announces `AHA_OVERTONE_CONTROL_PORT` and
+//! `AHA_OVERTONE_CONTROL_TOKEN_FILE` after a successful start. After signing in with that run's
+//! token, `{"id":1,"method":"ui.inspect","params":{}}` returns `{"id":1,"ok":true,"result":…}`
+//! (see [`control_server`]). The desktop does not read the announced variables as launch options.
 //! See `soundcraft_ui_egui::control` for the methods.
 //!
 //! `log` records go to standard error and `<settings dir>/logs/soundcraft.log` (`RUST_LOG` sets the
