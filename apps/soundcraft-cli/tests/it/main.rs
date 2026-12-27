@@ -11,6 +11,8 @@ mod closed_stdout;
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 mod man_and_completions;
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+mod no_agents;
+#[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 mod run;
 mod script_status;
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]

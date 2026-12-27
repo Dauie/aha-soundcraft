@@ -34,8 +34,8 @@ fn man_pages_render_for_the_command_and_every_subcommand() {
 }
 
 /// The example writes the five completion files under the names `packaging/linux/package.sh` and
-/// `packaging/freebsd/package.sh` install, `soundcraft-cli.1` and a page per subcommand, and no
-/// pages for the `help` subcommand.
+/// `packaging/freebsd/package.sh` install, `aha-overtone-cli.1` and a page per subcommand, and no
+/// pages for the `help` subcommand or the commands this edition leaves out.
 #[test]
 fn the_example_writes_the_files_the_packages_install() {
     let dir = std::env::temp_dir().join(format!("sc-cli-{}-man-and-completions", std::process::id()));
@@ -45,10 +45,10 @@ fn the_example_writes_the_files_the_packages_install() {
     let mut written: Vec<String> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
     written.sort();
     let completions = ["soundcraft-cli.bash", "_soundcraft-cli", "soundcraft-cli.fish", "soundcraft-cli.elv", "_soundcraft-cli.ps1"];
-    let subcommands = ["info", "convert", "run", "script", "commands", "describe", "app", "mcp", "parity", "plugins"];
+    let subcommands = ["info", "convert", "run", "script", "commands", "describe", "parity", "plugins"];
     let mut expected: Vec<String> = completions.map(String::from).into();
-    expected.push("soundcraft-cli.1".into());
-    expected.extend(subcommands.iter().map(|s| format!("soundcraft-cli-{s}.1")));
+    expected.push("aha-overtone-cli.1".into());
+    expected.extend(subcommands.iter().map(|s| format!("aha-overtone-cli-{s}.1")));
     expected.sort();
     assert_eq!(written, expected);
     std::fs::remove_dir_all(&dir).unwrap();

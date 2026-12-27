@@ -244,120 +244,43 @@ mod tests {
         let _ = ctx.run_logic(&raw, |ctx| app.logic(ctx));
     }
 
+    /// This edition serves no agents, whoever asks: not the launcher's switch, not a consent saved by an earlier program.
     #[test]
-    fn the_window_serves_agents_only_while_the_launcher_switch_names_it() {
+    fn the_window_never_serves_agents_in_this_edition() {
         let ctx = context();
         let host = WindowHost::of(&ctx);
         let dir = folder("switch");
-        let mut off = agents(&dir, AgentSwitch::fixed(true, false), Box::new(no_folders));
-        off.sync(&host);
-        assert!(off.status().port.is_none() && !dir.join(CONNECTION_FILE).exists(), "listening with the switch off");
-        assert!(off.next_request().is_none());
-        let mut on = agents(&dir, AgentSwitch::fixed(true, true), Box::new(no_folders));
-        on.sync(&host);
-        assert!(on.status().port.is_some(), "{:?}", on.status());
-        assert!(dir.join(CONNECTION_FILE).exists(), "the CLI finds the window through the connection file");
-        drop(on);
-        assert!(!dir.join(CONNECTION_FILE).exists(), "a closed window leaves no connection file");
-        let _ = std::fs::remove_dir_all(dir);
-    }
-
-    type Conn = (std::io::BufReader<std::net::TcpStream>, std::net::TcpStream);
-
-    /// One line out, one line back.
-    fn round_trip(conn: &mut Conn, request: Value) -> Value {
-        use std::io::{BufRead, Write};
-        writeln!(conn.1, "{request}").unwrap();
-        let mut line = String::new();
-        conn.0.read_line(&mut line).unwrap();
-        serde_json::from_str(&line).unwrap_or(Value::Null)
-    }
-
-    /// A connection to the window's agents channel, signed in through the challenge handshake
-    /// with `token`; `Err` with the refusal when the window doesn't accept the proof.
-    fn signed_in(port: u16, token: &str) -> Result<Conn, Value> {
-        use craft_automation::security::{self, ProofRole};
-        let stream = std::net::TcpStream::connect(("127.0.0.1", port)).unwrap();
-        stream.set_read_timeout(Some(std::time::Duration::from_secs(20))).unwrap();
-        let mut conn = (std::io::BufReader::new(stream.try_clone().unwrap()), stream);
-        let client_nonce = security::generate_nonce().unwrap();
-        let challenge = round_trip(&mut conn, json!({"id": 0, "method": security::CHALLENGE_METHOD, "params": {"clientNonce": client_nonce}}));
-        let server_nonce = challenge["result"]["serverNonce"].as_str().unwrap().to_string();
-        let proof = security::handshake_proof(token, ProofRole::Client, &client_nonce, &server_nonce).unwrap();
-        let auth = round_trip(&mut conn, json!({"id": 0, "method": security::AUTH_METHOD, "params": {"proof": proof}}));
-        if auth["ok"] == true { Ok(conn) } else { Err(auth) }
-    }
-
-    fn is_empty(dir: &Path) -> bool {
-        std::fs::read_dir(dir).unwrap().next().is_none()
-    }
-
-    #[test]
-    fn an_agent_reaches_the_window_only_with_its_token_and_only_inside_its_folders() {
-        let ctx = context();
-        let dir = folder("token");
-        let (inside, outside) = (dir.join("Agents"), dir.join("elsewhere"));
-        std::fs::create_dir_all(&inside).unwrap();
-        std::fs::create_dir_all(&outside).unwrap();
-        let scope_for: ScopeFn = Box::new(|folders: &AgentFolders| {
-            let write: Vec<&Path> = folders.write.iter().map(PathBuf::as_path).collect();
-            let roots = AutomationRoots::new(&write, &write)?.unwrap_or_else(AutomationRoots::none);
-            Ok(AgentScope { roots, folders: json!({"write_folder": folders.write}) })
-        });
-        let mut app = app().with_agents(agents(&dir, AgentSwitch::fixed(true, true), scope_for));
-        tick(&mut app, &ctx);
-        let connection = craft_control::agents::read_connection(&dir).unwrap().expect("the window publishes where agents connect");
-        let token = std::fs::read_to_string(dir.join(craft_control::agents::TOKEN_FILE)).unwrap().trim().to_string();
-
-        let (save_in, save_out) = (inside.join("a.scraft"), outside.join("a.scraft"));
-        let shot_out = outside.join("shot.png").to_string_lossy().into_owned();
-        let (save_in_c, save_out_c) = (save_in.clone(), save_out.clone());
-        let client = std::thread::spawn(move || {
-            let port = connection.port;
-            let stranger = signed_in(port, &craft_automation::security::generate_token().unwrap()).expect_err("a wrong token was accepted");
-            let mut conn = signed_in(port, &token).expect("the window's own token was refused");
-            let mut call = |method: &str, params: Value| round_trip(&mut conn, json!({"id": 1, "method": method, "params": params}));
-            let save = |path: &PathBuf| json!({"command": "session.save", "params": {"path": path}});
-            (
-                stranger,
-                call("engine.execute", save(&save_out_c)),
-                call("engine.execute", save(&save_in_c)),
-                call("ui.screenshot", json!({"path": shot_out})),
-                call("agent.folders", json!({})),
-                call("engine.execute", json!({"command": SETTINGS_COMMAND, "params": {"writeRoot": "/"}})),
-            )
-        });
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
-        while !client.is_finished() && std::time::Instant::now() < deadline {
-            tick(&mut app, &ctx);
-            std::thread::sleep(std::time::Duration::from_millis(5));
+        for (mcp_flag, launcher) in [(false, false), (false, true), (true, false), (true, true)] {
+            let mut link = agents(&dir, AgentSwitch::fixed(mcp_flag, launcher), Box::new(no_folders));
+            let settings = link.settings().clone();
+            link.set(settings, true).unwrap();
+            link.sync(&host);
+            assert!(!link.allowed(), "flag {mcp_flag}, launcher {launcher}");
+            assert!(link.status().port.is_none(), "listening with flag {mcp_flag}, launcher {launcher}: {:?}", link.status());
+            assert!(link.next_request().is_none());
+            assert!(!dir.join(CONNECTION_FILE).exists(), "a connection file with flag {mcp_flag}, launcher {launcher}");
         }
-        let (stranger, outside_save, inside_save, shot, folders, settings) = client.join().unwrap();
-        assert_eq!(stranger["ok"], false, "{stranger}");
-        assert_eq!(outside_save["ok"], false, "saved outside the agent folder: {outside_save}");
-        assert!(outside_save["error"].as_str().unwrap_or_default().contains("outside the write root"), "{outside_save}");
-        assert_eq!(inside_save["ok"], true, "{inside_save}");
-        assert!(!is_empty(&inside) && is_empty(&outside), "the save landed outside the agent folder");
-        assert_eq!(shot["ok"], false, "a screenshot was let out of the agent folder: {shot}");
-        assert!(folders["result"]["write_folder"].as_str().is_some_and(|f| f.ends_with("Agents")), "{folders}");
-        assert_eq!(settings["ok"], false, "an agent changed its own folders: {settings}");
-        // The person's own runs are not confined.
-        assert!(app.run("session.save", json!({"path": save_out})).is_ok());
-        let _ = save_in;
+        // Also not in the running window.
+        let mut app = app().with_agents(agents(&dir, AgentSwitch::fixed(true, true), Box::new(no_folders)));
+        for _ in 0..3 {
+            tick(&mut app, &ctx);
+        }
+        assert!(app.agents().unwrap().status().port.is_none());
+        assert!(!dir.join(CONNECTION_FILE).exists());
         let _ = std::fs::remove_dir_all(dir);
     }
 
+    /// Nobody changes the agent settings in this edition, not even the person.
     #[test]
-    fn only_the_person_changes_the_agent_settings() {
+    fn the_agent_settings_cannot_be_changed() {
         let dir = folder("person");
         let mut app = app().with_agents(agents(&dir, AgentSwitch::fixed(true, true), Box::new(no_folders)));
         let change = json!({"writeRoot": dir});
-        // Under an agent's folders (its request, or a click it queued on Preferences) the change is refused.
         let none = AutomationRoots::none();
         assert!(soundcraft_engine::file_access::confine(Some(&none), || app.run(SETTINGS_COMMAND, change.clone())).is_err());
         assert!(app.agents().unwrap().settings().write_root.is_empty());
-        app.run(SETTINGS_COMMAND, change).unwrap();
-        assert!(!app.agents().unwrap().settings().write_root.is_empty(), "the person's change was not saved");
+        assert!(app.run(SETTINGS_COMMAND, change).is_err());
+        assert!(app.agents().unwrap().settings().write_root.is_empty(), "the settings were changed");
         let _ = std::fs::remove_dir_all(dir);
     }
 
@@ -382,9 +305,9 @@ mod tests {
             assert_eq!(reply["ok"], false, "{key} changed by an agent: {reply}");
         }
         assert!(!app.agents().unwrap().connect_agents() && !app.agents().unwrap().allowed(), "a request let agents in");
-        // The person's own change, from the page, is taken.
-        app.run(SETTINGS_COMMAND, json!({"connectAgents": true})).unwrap();
-        assert!(app.agents().unwrap().allowed(), "the person's Let AI agents use this window was not taken");
+        // This edition has no such consent, so the person's own change is refused too.
+        assert!(app.run(SETTINGS_COMMAND, json!({"connectAgents": true})).is_err());
+        assert!(!app.agents().unwrap().connect_agents() && !app.agents().unwrap().allowed());
         let _ = std::fs::remove_dir_all(dir);
     }
 
