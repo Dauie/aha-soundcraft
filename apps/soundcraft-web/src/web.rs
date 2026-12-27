@@ -217,6 +217,12 @@ impl WebShell {
     }
 }
 
+impl WebShell {
+    fn update_leave_warning(&self) {
+        craft_quit::web::hold_leave(self.app.has_unsaved_changes());
+    }
+}
+
 impl eframe::App for WebShell {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.take_drops(ctx);
@@ -233,8 +239,7 @@ impl eframe::App for WebShell {
         // A prompt opened during this frame becomes a picker on the next one.
         self.take_path_prompt(ctx);
         self.app.close_path(ctx);
-        // Closing or reloading the tab asks first while the session is unsaved.
-        craft_quit::web::hold_leave(self.app.has_unsaved_changes());
+        self.update_leave_warning();
     }
 
     /// Forward raw input to the shared app hook so scripted gestures and host-key protection behave like the desktop
@@ -247,6 +252,8 @@ impl eframe::App for WebShell {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.app.ui(ui);
         crate::aha_handoff::after_editor(ui);
+        // Visible edits can change the leave decision after logic.
+        self.update_leave_warning();
     }
 }
 
