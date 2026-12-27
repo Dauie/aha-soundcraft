@@ -41,9 +41,18 @@ impl SoundApp {
         let snapshot = self.engine.session_arc();
         let reuse = command == "session.save";
         let last = self.browser_save_suggestion.as_ref().filter(|(id, _)| *id == document).map(|(_, name)| name.as_str());
-        let path = args.get("path").and_then(Value::as_str).or(last).or(self.engine.path.as_deref());
-        let stem = path.and_then(|p| Path::new(p).file_stem()).and_then(|s| s.to_str()).filter(|s| !s.is_empty()).unwrap_or(&snapshot.name);
-        let name = format!("{}.{BUNDLE_EXTENSION}", io::sanitize_name(stem));
+        let own = self.engine.path.as_deref().map(Path::new).filter(|p| {
+            p.extension().and_then(|s| s.to_str()).is_some_and(|ext| ext.eq_ignore_ascii_case(BUNDLE_EXTENSION))
+        }).and_then(|p| p.file_name()?.to_str());
+        // A kept handle is keyed by the exact name the picker returned, punctuation included.
+        // A non-bundle name returned by the picker never owns a reusable handle.
+        let name = if reuse && let Some(name) = last.or(own) {
+            name.to_owned()
+        } else {
+            let path = args.get("path").and_then(Value::as_str).or(last).or(self.engine.path.as_deref());
+            let stem = path.and_then(|p| Path::new(p).file_stem()).and_then(|s| s.to_str()).filter(|s| !s.is_empty()).unwrap_or(&snapshot.name);
+            format!("{}.{BUNDLE_EXTENSION}", io::sanitize_name(stem))
+        };
         let bytes = match io::session_bundle(&snapshot) {
             Ok((bytes, _)) => bytes,
             Err(error) => {
@@ -64,10 +73,8 @@ impl SoundApp {
     pub fn finish_browser_save(&mut self, outcome: Outcome) {
         let Some(pending) = self.browser_save.take() else { return };
         if self.engine.session_serial() != pending.document {
-            crate::dialogs::finish_browser_save(self, false);
             return;
         }
-        let written = matches!(outcome, Outcome::File { .. });
         let _language = localization::enter(self.ui.language);
         self.ui.say(match outcome {
             Outcome::File { name, suggested_name } => {
@@ -81,6 +88,5 @@ impl SoundApp {
             Outcome::Cancelled => crate::localized_format!("{name} was not saved.", name = pending.name),
             Outcome::Failed(error) => crate::localized_format!("Could not save {name}: {error}", name = pending.name, error = error),
         });
-        crate::dialogs::finish_browser_save(self, written);
     }
 }

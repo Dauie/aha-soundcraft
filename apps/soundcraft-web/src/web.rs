@@ -193,9 +193,7 @@ impl WebShell {
         {
             let path = path.clone();
             self.app.dialogs.open = None;
-            if self.app.run("session.save_as", serde_json::json!({"path": path})).is_err() {
-                soundcraft_ui_egui::dialogs::finish_browser_save(&mut self.app, false);
-            }
+            let _ = self.app.run("session.save_as", serde_json::json!({"path": path}));
         }
     }
 

@@ -1641,7 +1641,6 @@ pub fn show(app: &mut SoundApp, ui: &mut egui::Ui) {
         keep = run_dialog_action(app, &d, &cmd, params);
     }
     if saving
-        && !app.browser_save_pending()
         && let Some((then, params)) = app.dialogs.after_save.take()
         && !app.engine.is_dirty()
         && let Err(e) = run_then(app, &then, params)
@@ -1690,20 +1689,6 @@ fn number_params(cmd: &str, key: &str, value: f64) -> Value {
         None => value,
     };
     if key == "by_seconds" { json!({"by": {"seconds": value}}) } else { json!({key: value}) }
-}
-
-/// A browser Save-and-close continues only after the picked file was written and no work remains.
-#[cfg(target_arch = "wasm32")]
-pub fn finish_browser_save(app: &mut SoundApp, written: bool) {
-    if let Some((then, params)) = app.dialogs.after_save.take() {
-        if written && !app.has_unsaved_changes() {
-            if let Err(error) = run_then(app, &then, params) {
-                app.ui.status = crate::localization::error_text(&error);
-            }
-        } else if then == OPEN_PENDING {
-            app.dialogs.pending_session = None;
-        }
-    }
 }
 
 /// Runs a dialog's command, or what `SaveChanges` carries on with.
