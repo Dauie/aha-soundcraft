@@ -8,6 +8,11 @@ pub fn ask_to_save(app: &mut SoundApp, id: &str, params: &Value) -> bool {
     {
         return false;
     }
+    #[cfg(target_arch = "wasm32")]
+    if app.browser_save_pending() {
+        app.browser_save_busy();
+        return true;
+    }
     if app.engine.transport.recording {
         app.stop_play_unasked();
     }
@@ -79,6 +84,11 @@ pub(super) const OPEN_PENDING: &str = "ui.open_pending_session";
 /// Opens a session the browser read as bytes (picked or dropped), asking first when the open one
 /// has changes. The read finishes later than the pick, so the question is asked only now.
 pub fn open_session_bytes(app: &mut SoundApp, name: String, bytes: Vec<u8>) {
+    #[cfg(target_arch = "wasm32")]
+    if app.browser_save_pending() {
+        app.browser_save_busy();
+        return;
+    }
     if crate::bounce::refuses_session_switch(app) {
         return;
     }

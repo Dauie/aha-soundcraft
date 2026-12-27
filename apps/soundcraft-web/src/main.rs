@@ -10,8 +10,8 @@
 //!   same control channel from the page instead;
 //! - no file system: File > Open Session…, Import > Audio…/MIDI… and files dropped on the page are
 //!   read as bytes through the browser's file picker; a session is saved as ONE bundle file
-//!   (`<name>.scraftz`: the `.scraft` and its `Audio Files/`), and every save or export arrives as a
-//!   download (the demo session is still loaded on start);
+//!   (`<name>.scraftz`: the `.scraft` and its `Audio Files/`). Saves use the browser's file picker
+//!   where available; fallback saves and exports use downloads (the demo still loads on start);
 //! - browsers only start audio after a user gesture, so the first click may be needed before
 //!   playback is heard.
 //!
@@ -21,6 +21,8 @@
 
 #[cfg(target_arch = "wasm32")]
 mod api;
+#[cfg(any(target_arch = "wasm32", test))]
+mod browser_write_queue;
 #[cfg(target_arch = "wasm32")]
 mod web;
 

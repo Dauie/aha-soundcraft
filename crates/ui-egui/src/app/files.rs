@@ -40,7 +40,14 @@ impl SoundApp {
     /// taken (see `editor_states_due`), or held instrument parameters are still queued outside
     /// the document. Closing must not discard that queue.
     pub fn has_unsaved_changes(&self) -> bool {
-        self.engine.is_dirty() || !self.editor_states.is_empty() || !self.editor_instrument_params.is_empty()
+        self.engine.is_dirty() || !self.editor_states.is_empty() || !self.editor_instrument_params.is_empty() || self.browser_save_pending()
+    }
+
+    pub(crate) fn browser_save_pending(&self) -> bool {
+        #[cfg(target_arch = "wasm32")]
+        return self.browser_save.is_some();
+        #[cfg(not(target_arch = "wasm32"))]
+        false
     }
 
     /// Every two minutes, copy a modified session to the autosave folder (not while recording).
