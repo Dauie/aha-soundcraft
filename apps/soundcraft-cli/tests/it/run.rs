@@ -53,16 +53,25 @@ fn not_found() -> std::io::Error {
     std::io::Error::from_raw_os_error(2)
 }
 
+/// Exit 1 with the unreachable message for `port`. The reason is either the OS's refusal, whose text
+/// differs by platform, or the client's connect timeout, which on Windows can expire before a
+/// closed loopback port is refused.
+#[track_caller]
+fn assert_refused(got: &Invoke, port: u16) {
+    assert_eq!((got.code, got.stdout.as_str()), (1, ""));
+    let prefix = format!("error: cannot reach Aha Overtone at 127.0.0.1:{port}: ");
+    let reason = got.stderr.strip_prefix(&prefix).unwrap_or_else(|| panic!("{}", got.stderr));
+    let refused = reason.contains(" (os error ") && reason.ends_with(")\n");
+    assert!(refused || reason == "connection timed out\n", "{}", got.stderr);
+}
+
 #[test]
 fn top_level_help_lists_every_subcommand_on_stdout() {
     let long = invoke(&["--help"]);
     let help = assert_help(&long);
     assert!(help.starts_with("Aha Overtone without a window\n\nUsage: aha-overtone-cli <COMMAND>\n"), "{help}");
-    for sub in ["info", "convert", "run", "script", "commands", "describe", "parity", "plugins", "help"] {
+    for sub in ["info", "convert", "run", "script", "commands", "describe", "app", "mcp", "parity", "plugins", "help"] {
         assert!(help.contains(&format!("\n  {sub} ")), "{sub}: {help}");
-    }
-    for gone in ["app", "mcp"] {
-        assert!(!help.contains(&format!("\n  {gone} ")), "offers {gone}: {help}");
     }
     assert!(help.contains("-V, --version") && !help.contains("\n  version "), "{help}");
     for spelling in ["-h", "help"] {
@@ -81,11 +90,11 @@ fn version_flags_print_the_long_version_to_stdout() {
 }
 
 /// RFC-0018 rule 1.1: `--version` and `-V` work on every subcommand, print one line on stdout and
-/// return without running it.
+/// return without running it (`mcp` and `app` would otherwise wait on something).
 #[test]
 fn every_subcommand_prints_the_version() {
     let release = format!("{} ({} {})\n", env!("CARGO_PKG_VERSION"), std::env::consts::OS, std::env::consts::ARCH);
-    for sub in ["info", "convert", "run", "script", "commands", "describe", "parity", "plugins"] {
+    for sub in ["info", "convert", "run", "script", "commands", "describe", "app", "mcp", "parity", "plugins"] {
         for spelling in ["--version", "-V"] {
             let got = invoke(&[sub, spelling]);
             assert_eq!((got.code, got.stdout, got.stderr), (0, format!("aha-overtone-cli-{sub} {release}"), String::new()), "{sub} {spelling}");
@@ -161,6 +170,24 @@ fn every_subcommand_has_help_listing_its_arguments() {
         ("script", "script [OPTIONS] <FILE>", &["<FILE>", "--keep-going"]),
         ("commands", "commands [OPTIONS] [FILTER]", &["[FILTER]", "--json", "--compact"]),
         ("describe", "describe [OPTIONS] <ID>", &["<ID>", "--compact"]),
+        (
+            "app",
+            "app [OPTIONS] <METHOD> [JSON]",
+            &["--port <P>", "--compact", "<METHOD>", "[JSON]", "[env: AHA_OVERTONE_CONTROL_PORT", "[default: 7979]"],
+        ),
+        (
+            "mcp",
+            "mcp [OPTIONS]",
+            &[
+                "--connect <PORT>",
+                "--demo",
+                "--headless",
+                "--when-closed <WHAT>",
+                "--automation-read-root <DIR>",
+                "--automation-write-root <DIR>",
+                "conflict with --connect",
+            ],
+        ),
         ("parity", "parity [OPTIONS]", &["--write <PATH>"]),
         ("plugins", "plugins", &[]),
     ];
@@ -184,6 +211,7 @@ fn help_wins_over_a_mistake_before_it() {
     assert_eq!(assert_help(&invoke(&["run", "--bounce", "--help"])), help);
     assert_eq!(assert_help(&invoke(&["run", "--bogus", "--help"])), help);
     assert!(assert_help(&invoke(&["convert", "--rate", "-h"])).contains("Usage: aha-overtone-cli convert"));
+    assert!(assert_help(&invoke(&["mcp", "--connect", "--help"])).contains("Usage: aha-overtone-cli mcp"));
     // After `--`, `--help` is a value.
     assert_eq!(invoke(&["info", "--", "--help"]).code, 1);
 }
@@ -208,6 +236,7 @@ fn boolean_flags_reject_an_inline_value() {
     assert_usage_error(&invoke(&["run", "--demo=1"]), "unexpected value '1' for '--demo' found; no more were expected");
     assert_usage_error(&invoke(&["run", "--inspect=1"]), "unexpected value '1' for '--inspect' found; no more were expected");
     assert_usage_error(&invoke(&["script", "s.txt", "--keep-going=1"]), "unexpected value '1' for '--keep-going' found; no more were expected");
+    assert_usage_error(&invoke(&["mcp", "--demo=1"]), "unexpected value '1' for '--demo' found; no more were expected");
 }
 
 #[test]
@@ -216,6 +245,7 @@ fn missing_and_extra_positionals_are_usage_errors() {
     assert_usage_error(&invoke(&["convert", "in.wav"]), "the following required arguments were not provided:\n  <OUT>");
     assert_usage_error(&invoke(&["script"]), "the following required arguments were not provided:\n  <FILE>");
     assert_usage_error(&invoke(&["describe"]), "the following required arguments were not provided:\n  <ID>");
+    assert_usage_error(&invoke(&["app", "--port", "1"]), "the following required arguments were not provided:\n  <METHOD>");
     for args in [
         &["info", "a", "b"][..],
         &["convert", "in.wav", "out.wav", "b"],
@@ -223,6 +253,8 @@ fn missing_and_extra_positionals_are_usage_errors() {
         &["run", "b"],
         &["commands", "bounce", "b"],
         &["describe", "file.bounce_mix", "b"],
+        &["app", "--port", "1", "session.inspect", "{}", "b"],
+        &["mcp", "b"],
         &["parity", "b"],
         &["plugins", "b"],
     ] {
@@ -239,6 +271,8 @@ fn unknown_flags_are_usage_errors_on_every_subcommand() {
         &["script", "s.txt", "--bogus"],
         &["commands", "--bogus"],
         &["describe", "--bogus"],
+        &["app", "--bogus", "session.inspect"],
+        &["mcp", "--bogus"],
         &["parity", "--bogus"],
         &["plugins", "--bogus"],
     ] {
@@ -246,6 +280,7 @@ fn unknown_flags_are_usage_errors_on_every_subcommand() {
     }
     // A single-dash word is a short flag, and there are none but -h.
     assert_usage_error(&invoke(&["run", "-x"]), "unexpected argument '-x' found");
+    assert_usage_error(&invoke(&["mcp", "--automation-bogus=x"]), "unexpected argument '--automation-bogus' found");
 }
 
 /// `args_os`: text that isn't valid Unicode reaches clap instead of aborting the process.
@@ -312,7 +347,7 @@ fn run_command_failures() {
     // A window command (#2242) says it needs the window rather than that it is unknown.
     assert_fails(
         &invoke(&["run", "--cmd", "window.plugin"]),
-        "window.plugin: `window.plugin` is not available: it needs the open SoundCraft window: run it through `soundcraft-cli mcp` while SoundCraft is open",
+        "window.plugin: `window.plugin` is not available: it needs an open Aha Overtone window: start it with --control and use `aha-overtone-cli app`",
     );
     assert_fails(&invoke(&["run", "--in", "nope.scraft"]), &format!("nope.scraft: {}", not_found()));
     assert_fails(&invoke(&["run", "--in=nope.scraft"]), &format!("nope.scraft: {}", not_found()));
@@ -338,6 +373,7 @@ fn flag_relations_and_typed_values_are_usage_errors() {
         (&["run", "--cmd", "=1"], "invalid value '=1' for '--cmd <ID[=JSON]>'"),
         (&["describe", ""], "a value is required for '<ID>'"),
         (&["commands", ""], "a value is required for '[FILTER]'"),
+        (&["app", ""], "a value is required for '<METHOD>'"),
     ] {
         let got = invoke(args);
         assert_usage_error(&got, message);
@@ -374,4 +410,47 @@ fn plugins_lists_one_line_per_plugin() {
     let got = invoke(&["plugins"]);
     assert_eq!((got.code, got.stderr.as_str()), (0, ""));
     assert!(got.stdout.starts_with("eq_1band             EQ 1-Band              Eq\n"), "{}", got.stdout);
+}
+
+#[test]
+fn app_reports_a_refused_connection_and_checks_arguments_first() {
+    for args in [
+        vec!["app", "--port", "1", "session.inspect"],
+        vec!["app", "--port=1", "session.inspect"],
+        vec!["app", "session.inspect", "--port", "1"],
+        vec!["app", "--port", "1", "session.inspect", "{}"],
+    ] {
+        assert_refused(&invoke(&args), 1);
+    }
+    assert_usage_error(
+        &invoke(&["app", "--port", "1", "session.inspect", "{bad"]),
+        "invalid value '{bad' for '[JSON]': bad JSON: key must be a string at line 1 column 2",
+    );
+    for bad in ["abc", "", "70000", ":80", "host:", "host:abc"] {
+        assert_usage_error(
+            &invoke(&["app", "--port", bad, "session.inspect"]),
+            &format!("invalid value '{bad}' for '--port <P>': expected a port, 0-65535, or host:port"),
+        );
+        assert_usage_error(&invoke(&["mcp", "--connect", bad]), &format!("invalid value '{bad}' for '--connect <PORT>': expected a port"));
+    }
+}
+
+#[test]
+fn mcp_argument_errors_fail_before_reading_stdin() {
+    assert_usage_error(&invoke(&["mcp", "--connect"]), "a value is required for '--connect <PORT>' but none was supplied");
+    assert_usage_error(&invoke(&["mcp", "--connect", "--demo"]), "a value is required for '--connect <PORT>' but none was supplied");
+    for flag in ["--automation-read-root", "--automation-write-root"] {
+        let message = format!("a value is required for '{flag} <DIR>' but none was supplied");
+        assert_usage_error(&invoke(&["mcp", flag]), &message);
+        assert_usage_error(&invoke(&["mcp", flag, "--demo"]), &message);
+        assert_usage_error(&invoke(&["mcp", &format!("{flag}=")]), &message);
+    }
+    assert_fails(
+        &invoke(&["mcp", "--automation-read-root", "missing-dir"]),
+        &format!("cannot open the automation read root `missing-dir`: {}", not_found()),
+    );
+    assert_usage_error(
+        &invoke(&["mcp", "--automation-read-root", ".", "--connect", "1"]),
+        "the argument '--automation-read-root <DIR>' cannot be used with '--connect <PORT>'",
+    );
 }

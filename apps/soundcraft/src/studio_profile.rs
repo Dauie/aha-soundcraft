@@ -1,12 +1,12 @@
 //! A build selects its own profile. Neither a launcher nor an existing installation selects it.
 use std::ffi::{OsStr, OsString};
 mod publication;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-const STABLE: &str = "com.ahaos.studio.overtone";
-const NIGHTLY: &str = "com.ahaos.studio.overtone.nightly";
-const MARKER: &str = ".aha-studio-profile-v1";
+use publication::{NIGHTLY, STABLE};
+#[cfg(test)]
+use publication::{MARKER, choose};
 static ROOT: OnceLock<PathBuf> = OnceLock::new();
 
 fn nightly() -> bool {
@@ -17,16 +17,21 @@ pub(crate) fn id() -> &'static str {
     if nightly() { NIGHTLY } else { STABLE }
 }
 
-fn refuse(reason: &'static str) -> ! {
+fn print_refusal(reason: &'static str) -> &'static str {
     use std::io::Write as _;
     let title = if nightly() { "Aha Overtone Nightly" } else { "Aha Overtone" };
     let _ = writeln!(std::io::stderr(), "{title}: {reason}");
+    title
+}
+
+fn refuse(reason: &'static str) -> ! {
+    let _title = print_refusal(reason);
     // Never block on an AppKit modal before the event loop. Headless launches use stderr.
     #[cfg(any(target_os = "linux", windows))]
     if (cfg!(windows) || ["DISPLAY", "WAYLAND_DISPLAY"].iter().any(|k| std::env::var_os(k).is_some_and(|v| !v.is_empty())))
         && crate::process_identity::initialize(id()).is_ok()
     {
-        let _ = rfd::MessageDialog::new().set_title(title).set_description(reason)
+        let _ = rfd::MessageDialog::new().set_title(_title).set_description(reason)
             .set_level(rfd::MessageLevel::Error).set_buttons(rfd::MessageButtons::Ok).show();
     }
     std::process::exit(2)
@@ -35,7 +40,7 @@ fn refuse(reason: &'static str) -> ! {
 fn reserved(arg: &OsStr) -> bool {
     let text = arg.to_string_lossy();
     let key = text.split('=').next().unwrap_or_default();
-    matches!(key, "--profile-root" | "--launch-profile" | "--control" | "--connect" | "--mcp" | "--portable")
+    matches!(key, "--profile-root" | "--launch-profile" | "--connect" | "--mcp" | "--portable")
         || key.starts_with("--control-") || key.starts_with("--automation-")
 }
 
@@ -48,29 +53,19 @@ fn inherited(present: impl Fn(&str) -> bool) -> bool {
     })
 }
 
-/// None of these options can grant control. Reject them even if the UI would normally ignore them.
+/// Reject inherited control and alternative profiles; an explicit `--control` is a launch option.
 pub(crate) fn guard() {
     if std::env::var_os("FLATPAK_ID").is_some() {
         refuse("Flatpak profiles are not supported in this edition. No desktop settings were imported.");
     }
     if std::env::args_os().skip(1).take_while(|a| a != "--").any(|a| reserved(&a)) {
-        refuse("Remove the launcher, portable, control or profile arguments. This edition selects its own settings.");
+        refuse("Remove the launcher, portable or profile arguments and any unsupported automation options. This edition selects its own settings.");
     }
     if inherited(|key| std::env::var_os(key).is_some()) {
-        refuse("Unset inherited control, configuration or profile variables before opening this edition.");
+        // A caller that exported client variables gets a usage error, not a window or modal.
+        print_refusal("Unset inherited control, configuration or profile variables before opening this edition.");
+        std::process::exit(2);
     }
-}
-
-fn choose(home: PathBuf, app: &str) -> Option<PathBuf> {
-    if !home.is_absolute() || home.parent().is_none() || home.components().any(|c| c == Component::ParentDir) {
-        return None;
-    }
-    let base = if cfg!(windows) { home } else if cfg!(target_os = "macos") {
-        home.join("Library/Application Support")
-    } else {
-        home.join(".config")
-    };
-    Some(base.join(app))
 }
 
 /// Build a private header for the original Nightly parser. Preserve the user's own `--` delimiter.
@@ -84,8 +79,7 @@ fn header(mut args: Vec<OsString>, path: &Path) -> Vec<OsString> {
 }
 
 pub(crate) fn arguments(args: Vec<OsString>) -> Vec<OsString> {
-    let variable = if cfg!(windows) { "LOCALAPPDATA" } else { "HOME" };
-    let Some(path) = std::env::var_os(variable).and_then(|h| choose(h.into(), id())) else {
+    let Some(path) = publication::platform(id()) else {
         refuse("The operating system did not supply an absolute user settings location.");
     };
     // Publish before the shared validator can create a bare destination. It still validates
@@ -116,10 +110,12 @@ mod tests {
     use super::*;
     #[test]
     fn no_external_profile_or_control_authority() {
-        for arg in ["--control", "--control-token-file=x", "--profile-root=x", "--launch-profile", "--automation-read-root", "--portable"] {
+        for arg in ["--control-token-file=x", "--profile-root=x", "--launch-profile", "--automation-read-root", "--portable"] {
             assert!(reserved(OsStr::new(arg)));
         }
-        assert!(!reserved(OsStr::new("drawing.ext")));
+        for arg in ["--control", "--control=9111", "drawing.ext"] {
+            assert!(!reserved(OsStr::new(arg)));
+        }
         for key in ["SOUNDCRAFT_CONFIG_DIR", "SOUNDCRAFT_PROFILE_DIR", "SOUNDCRAFT_CONTROL_TOKEN", "AHA_OVERTONE_CONTROL_PORT", "AHA_OVERTONE_NIGHTLY_CONTROL_TOKEN_FILE"] {
             assert!(inherited(|k| k == key));
         }

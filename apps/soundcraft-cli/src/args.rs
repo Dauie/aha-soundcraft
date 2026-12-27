@@ -61,9 +61,7 @@ pub(crate) enum Command {
     Script(ScriptArgs),
     Commands(CommandsArgs),
     Describe(DescribeArgs),
-    #[command(hide = true)]
     App(AppArgs),
-    #[command(hide = true)]
     Mcp(McpArgs),
     Parity(ParityArgs),
     /// List the built-in plugins
@@ -220,12 +218,9 @@ pub(crate) struct AppArgs {
 
 /// Serve MCP on stdin and stdout
 ///
-/// Plain `mcp` works in the open SoundCraft window while it lets agents in (Let AI agents use this window on
-/// Preferences › AI Agents; with the suite's AI-MCP flag, the ArtCraft Launcher's Settings › AI
-/// agents switch instead), and otherwise in an in-process engine (headless). While SoundCraft is
-/// closed and agents are let in, a call follows the choice on Preferences › AI Agents (start SoundCraft, work headless
-/// in the agent folders, or say SoundCraft isn't running) unless --when-closed overrides it. In the
-/// window, files stay inside the agent folders set on that page.
+/// Plain `mcp` serves an in-process engine (headless). Only an explicit `--connect` reaches
+/// an Aha Overtone window started with `--control`; launcher consent is not read.
+/// Set AHA_OVERTONE_CONFIG_DIR to select the headless profile (empty: no profile).
 ///
 /// The automation roots confine every file the agent's commands read (open, import, presets) and
 /// write (save, bounce, export) in the in-process engine to those folders, links followed, and
@@ -237,12 +232,10 @@ pub(crate) struct McpArgs {
     /// Always serve an in-process engine, never the open window
     #[arg(long)]
     pub(crate) headless: bool,
-    /// What a call does while SoundCraft is closed: launch (start it), headless or error; overrides
-    /// the choice on Preferences › AI Agents
+    /// Accepted for script compatibility; plain MCP stays headless in Aha Overtone
     #[arg(long, value_name = "WHAT", value_parser = when_closed, conflicts_with = "headless")]
     pub(crate) when_closed: Option<WhenAppClosed>,
-    /// Deprecated, removed in a later release: serve a running app's --control channel at this port
-    /// or host:port. Plain `mcp` finds the open window itself
+    /// Serve Aha Overtone's explicitly started --control channel at this port or host:port
     #[arg(long, value_name = "PORT", value_parser = control_target, conflicts_with_all = ["demo", "headless", "when_closed", "automation_read_root", "automation_write_root"])]
     pub(crate) connect: Option<ControlTarget>,
     /// Start the in-process engine from the demo session (implies --headless)

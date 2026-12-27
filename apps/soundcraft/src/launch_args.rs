@@ -1,8 +1,7 @@
 //! The desktop app's command line, as clap types: `soundcraft --help` comes from these doc
 //! comments, so the help and the parser can't disagree. Anything they don't declare is a usage
-//! error naming it (exit status 2), as is a bad `--control` or `SOUNDCRAFT_CONTROL_PORT`. A file
-//! whose name starts with `-` goes after `--`. Another host's `host:port` is a usage error from
-//! `--control` and ignored from the variable ([`control_port`]).
+//! error naming it (exit status 2), as is a bad `--control`. A file whose name starts with `-`
+//! goes after `--`. Only a loopback host or a bare port may be passed to `--control`.
 //!
 //! The control flag is `soundcraft-automation`'s, shared with `soundcraft-cli`.
 
@@ -11,10 +10,9 @@ use std::path::PathBuf;
 
 use clap::builder::StyledStr;
 use clap::error::{ContextKind, ContextValue, ErrorKind};
-use clap::parser::ValueSource;
 use clap::{Command, CommandFactory, FromArgMatches, Parser};
 use soundcraft_automation::ControlTarget;
-use soundcraft_automation::args::{ControlServerArgs, blank_env_is_unset, name_env_vars};
+use soundcraft_automation::args::ControlServerArgs;
 
 /// Opens the given files
 #[derive(Parser)]
@@ -35,24 +33,15 @@ pub(crate) struct LaunchArgs {
     pub(crate) control_port: Option<u16>,
 }
 
-/// The command line, where an empty or blank variable counts as unset.
+/// The desktop command line. No environment variable requests a control server.
 pub(crate) fn command() -> Command {
-    LaunchArgs::command().mut_args(blank_env_is_unset)
+    LaunchArgs::command()
 }
 
-/// The command line for the selected channel. A Nightly window never inherits the stable
-/// `SOUNDCRAFT_CONTROL_PORT` variable: its control server is not started and the Launcher owns
-/// its lifecycle, so only its file list is meaningful.
-pub(crate) fn command_for_profile(nightly: bool) -> Command {
-    let cmd = command();
-    if nightly { cmd.mut_arg("control", |arg| arg.env(None)) } else { cmd }
-}
-
-/// Parses the launch arguments (without the program name) with `cmd`, from [`command`]. macOS
-/// passes a process serial number (`-psn_…`) when an app is started from Finder on old versions:
-/// it is dropped first, unless it comes after `--`. A bad value from a variable is a usage error
-/// naming the variable.
-pub(crate) fn parse(mut cmd: Command, args: impl IntoIterator<Item = OsString>) -> Result<LaunchArgs, clap::Error> {
+/// Parse the launch arguments without the program name. On older versions of macOS, discard the
+/// Finder's process serial number (`-psn_…`), unless it comes after `--`.
+pub(crate) fn parse(args: impl IntoIterator<Item = OsString>) -> Result<LaunchArgs, clap::Error> {
+    let mut cmd = command();
     let mut options = true;
     let args: Vec<OsString> = args
         .into_iter()
@@ -61,26 +50,18 @@ pub(crate) fn parse(mut cmd: Command, args: impl IntoIterator<Item = OsString>) 
             !(options && a.to_str().is_some_and(|s| s.starts_with("-psn_")))
         })
         .collect();
-    let argv = std::iter::once(OsString::from(crate::build_flavor::COMMAND)).chain(args.iter().cloned());
-    let matches = cmd.try_get_matches_from_mut(argv).map_err(|e| name_env_vars(e, &cmd, &args))?;
+    let argv = std::iter::once(OsString::from(crate::build_flavor::COMMAND)).chain(args);
+    let matches = cmd.try_get_matches_from_mut(argv)?;
     let mut launch = LaunchArgs::from_arg_matches(&matches)?;
-    launch.control_port = control_port(launch.control.control.take(), matches.value_source("control")).map_err(|e| e.into_clap(&mut cmd))?;
+    launch.control_port = control_port(launch.control.control.take()).map_err(|e| e.into_clap(&mut cmd))?;
     Ok(launch)
 }
 
-/// The port the control server starts on, from `--control` or `SOUNDCRAFT_CONTROL_PORT`
-/// (`source`). The server listens on 127.0.0.1 only, so it can't serve another host's
-/// `host:port`. From the flag that is a usage error. The variable is `soundcraft-cli app`'s too and
-/// may point it at another machine, so from there it is ignored with a warning and the app opens
-/// without a control server.
-fn control_port(value: Option<ControlTarget>, source: Option<ValueSource>) -> Result<Option<u16>, RemoteHost> {
+/// The port the control server starts on. It listens on 127.0.0.1 only.
+fn control_port(value: Option<ControlTarget>) -> Result<Option<u16>, RemoteHost> {
     match value {
         None => Ok(None),
         Some(target) if target.is_loopback() => Ok(Some(target.port)),
-        Some(target) if source == Some(ValueSource::EnvVariable) => {
-            log::warn!("SOUNDCRAFT_CONTROL_PORT={target} names another host, so no control server starts: it listens on 127.0.0.1 only");
-            Ok(None)
-        }
         Some(target) => Err(RemoteHost(target)),
     }
 }
@@ -109,10 +90,8 @@ mod tests {
     use super::*;
     use clap::error::ErrorKind;
 
-    /// Parse without the variable, so one exported where the tests run can't change them (the
-    /// process tests in `tests/launch_flags.rs` cover it).
     fn parse_args(args: &[&str]) -> Result<LaunchArgs, clap::Error> {
-        parse(command().mut_args(|a| a.env(None::<&str>)), args.iter().map(OsString::from))
+        parse(args.iter().map(OsString::from))
     }
 
     fn usage_error(args: &[&str]) -> String {
@@ -151,7 +130,8 @@ mod tests {
             assert!(help.contains(text), "{text}: {help}");
         }
         let help = command().render_help().to_string();
-        assert!(help.contains("[env: SOUNDCRAFT_CONTROL_PORT"), "{help}");
+        assert!(!help.contains("CONTROL_PORT"), "{help}");
+        assert!(command().get_arguments().find(|a| a.get_id() == "control").unwrap().get_env().is_none());
         for var in ["SOUNDCRAFT_CONFIG_DIR", "SOUNDCRAFT_NO_PREFS", "SOUNDCRAFT_NO_SYSTEM_FONTS", "SOUNDCRAFT_WAYLAND", "RUST_LOG"] {
             assert!(help.contains(&format!("\n  {var} ")), "{var}: {help}");
         }
@@ -173,19 +153,16 @@ mod tests {
         assert!(usage_error(&["--control", "::1:7979"]).contains("invalid value '::1:7979' for '--control <PORT>'"));
     }
 
-    /// The variable may point `soundcraft-cli app` at another machine: the app then opens without
-    /// a control server.
     #[test]
-    fn another_host_is_ignored_only_from_the_variable() {
+    fn only_a_loopback_target_can_start_control() {
         let remote = || ControlTarget { host: Some("10.0.0.5".to_owned()), port: 7979 };
-        assert_eq!(control_port(Some(remote()), Some(ValueSource::EnvVariable)), Ok(None));
-        assert_eq!(control_port(Some(remote()), Some(ValueSource::CommandLine)), Err(RemoteHost(remote())));
+        assert_eq!(control_port(Some(remote())), Err(RemoteHost(remote())));
         let local = ControlTarget { host: None, port: 7979 };
-        assert_eq!(control_port(Some(local), Some(ValueSource::EnvVariable)), Ok(Some(7979)));
-        assert_eq!(control_port(None, None), Ok(None));
+        assert_eq!(control_port(Some(local)), Ok(Some(7979)));
+        assert_eq!(control_port(None), Ok(None));
     }
 
-    /// The variable `soundcraft-cli app` reads may hold `host:port`: a loopback one gives its port.
+    /// An explicit loopback `host:port` gives its port.
     #[test]
     fn a_loopback_host_and_port_gives_its_port() {
         for value in ["127.0.0.1:50494", "localhost:50494"] {

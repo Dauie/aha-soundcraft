@@ -16,6 +16,7 @@
 mod build_channel;
 mod build_flavor;
 mod config;
+mod control_server;
 #[cfg(any(target_os = "macos", windows))]
 mod drag_pointer;
 mod env;
@@ -125,6 +126,8 @@ impl eframe::App for App {
         self.0.guarded(|app| app.ui(ui));
     }
     fn on_exit(&mut self) {
+        // The accept thread still owns its port; remove this run's credential before quitting.
+        control_server::remove_token();
         self.0.close_autosave();
         save_prefs(&self.2, &self.0.ui);
         if let Some(logger) = self.1 {
@@ -364,12 +367,11 @@ fn main() -> eframe::Result {
     // Engine) is captured; see `logging`.
     let logger = logging::install(env::rust_log().as_deref());
     // Help, version and usage errors print and exit here, before a window or a log file exists.
-    let launch = launch_args::parse(launch_args::command_for_profile(launch_profile::current().is_nightly()), arguments).unwrap_or_else(|e| e.exit());
+    let launch = launch_args::parse(arguments).unwrap_or_else(|e| e.exit());
     // After the arguments and the logger: reading resolves the settings folder, which creates it,
     // and a malformed switch is logged.
     let env = Env::read();
     let (demo, no_audio, control_port) = (launch.demo, launch.no_audio, launch.control_port);
-    if control_port.is_some() { std::process::exit(2); }
     let files = launch.files;
     // `long_version` is the workspace version; a Nightly also logs its feed version.
     log::info!("{} {}, build {}", build_flavor::COMMAND, soundcraft_automation::args::long_version(), env!("SOUNDCRAFT_BUILT_VERSION"));
@@ -495,6 +497,12 @@ fn main() -> eframe::Result {
         app.dialogs.template_dir = env.config_dir.as_ref().map(|d| d.join("Templates"));
         app.extra.ui_scale = prefs.ui_scale;
         app.ui = prefs;
+        // An explicit Stable start only; do not install a launcher watcher or a consent link.
+        if let Some(port) = control_port.filter(|_| !launch_profile::current().is_nightly())
+            && let Some((bound_port, rx)) = control_server::start(port, cc.egui_ctx.clone(), Some(studio_profile::root()))
+        {
+            app = app.with_control(rx).with_agents(soundcraft_ui_egui::agents::Agents::explicit_control(bound_port));
+        }
         if previous_nightly_unclean || session_health_warning {
             app.ui.status = if previous_nightly_unclean {
                 "The previous Aha Overtone Nightly session did not finish normally. You can report a problem from About. No diagnostics have been sent."
@@ -568,6 +576,7 @@ fn main() -> eframe::Result {
     };
     // A controlled return, even for a handled start-up error. On macOS a window that was created
     // has already finished in its exit hook, so this is then a no-op.
+    control_server::remove_token();
     nightly_session::finish_once(&nightly_session, unclean_notice_shown.load(std::sync::atomic::Ordering::Relaxed));
     result
 }

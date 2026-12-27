@@ -149,9 +149,9 @@ pub enum RemoteError {
     /// The host name didn't resolve.
     #[error("{addr}: {source}")]
     Resolve { addr: String, source: io::Error },
-    #[error("cannot reach SoundCraft at {addr}: no addresses found")]
+    #[error("cannot reach Aha Overtone at {addr}: no addresses found")]
     NoAddress { addr: String },
-    #[error("cannot reach SoundCraft at {addr}: {source}")]
+    #[error("cannot reach Aha Overtone at {addr}: {source}")]
     Unreachable { addr: String, source: io::Error },
     /// Reading or writing the connection failed.
     #[error(transparent)]
@@ -223,6 +223,9 @@ pub struct Remote {
     /// The file that holds that token, when the person named one (`--token-file`).
     #[cfg(not(target_arch = "wasm32"))]
     control_token_file: Option<std::path::PathBuf>,
+    /// The caller's validated edition profile, never a guess at the original settings.
+    #[cfg(not(target_arch = "wasm32"))]
+    control_profile: Option<std::path::PathBuf>,
     /// When the app last answered on the open connection: a `--control` connection idle for long
     /// enough is dropped, as the app closes it without telling us.
     #[cfg(not(target_arch = "wasm32"))]
@@ -248,6 +251,8 @@ impl Remote {
             #[cfg(not(target_arch = "wasm32"))]
             control_token_file: None,
             #[cfg(not(target_arch = "wasm32"))]
+            control_profile: None,
+            #[cfg(not(target_arch = "wasm32"))]
             last_reply: None,
         }
     }
@@ -259,6 +264,13 @@ impl Remote {
     #[cfg(not(target_arch = "wasm32"))]
     pub fn control(target: &ControlTarget, token_file: Option<std::path::PathBuf>) -> Self {
         Remote { control_port: Some(target.port), control_token_file: token_file, ..Remote::new(target) }
+    }
+
+    /// Look for a default token in the caller's validated edition profile.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn with_control_profile(mut self, profile: Option<std::path::PathBuf>) -> Self {
+        self.control_profile = profile;
+        self
     }
 
     /// The open window's agents channel on `127.0.0.1:port`, signed in with `token` (from the
@@ -274,6 +286,7 @@ impl Remote {
             max_request: Some(craft_automation::security::MAX_REQUEST_BYTES),
             control_port: None,
             control_token_file: None,
+            control_profile: None,
             last_reply: None,
         };
         r.connection()?;
@@ -297,7 +310,7 @@ impl Remote {
             #[cfg(not(target_arch = "wasm32"))]
             let tokens = match (&self.token, self.control_port) {
                 (Some(token), _) => Ok(control_token::Candidates { tokens: vec![token.clone()], unread: vec![] }),
-                (None, Some(port)) => control_token::candidates(self.control_token_file.as_deref(), profile::config_dir().as_deref(), port),
+                (None, Some(port)) => control_token::candidates(self.control_token_file.as_deref(), self.control_profile.as_deref(), port),
                 (None, None) => Ok(control_token::Candidates { tokens: vec![], unread: vec![] }),
             };
             #[cfg_attr(target_arch = "wasm32", allow(unused_mut))]
@@ -574,7 +587,7 @@ mod tests {
         let mut r = Remote::new(&ControlTarget { host: Some("127.0.0.1".into()), port: 1 });
         let e = r.request("session.inspect", json!({})).unwrap_err();
         assert!(matches!(e, RemoteError::Unreachable { .. }), "{e:?}");
-        assert!(e.to_string().starts_with("cannot reach SoundCraft at 127.0.0.1:1: "), "{e}");
+        assert!(e.to_string().starts_with("cannot reach Aha Overtone at 127.0.0.1:1: "), "{e}");
     }
 
     #[test]

@@ -1,8 +1,8 @@
 //! The token of a `soundcraft --control` channel (#877).
 //!
 //! Each run of the desktop app with `--control <port>` makes a fresh token and keeps it in a file
-//! only the user can read ([`issue`]): `control-<port>.token` in the settings folder, or
-//! `soundcraft-control-<port>.token` in the temp folder for a run without one. A client signs in
+//! only the user can read ([`issue`]): `aha-overtone-control-<port>.token` in the settings
+//! folder, or in the temp folder for a run without one. A client signs in
 //! with it before its first request; [`candidates`] is how `soundcraft-cli app` and `mcp --connect`
 //! read it. A program that can't read the user's files (a web page, another user) can't sign in.
 
@@ -12,7 +12,7 @@ use craft_automation::security;
 use soundcraft_engine::file_access;
 
 /// Names a token file other than the default ones ([`candidates`]).
-pub const TOKEN_FILE_VAR: &str = "SOUNDCRAFT_CONTROL_TOKEN_FILE";
+pub const TOKEN_FILE_VAR: &str = "AHA_OVERTONE_CONTROL_TOKEN_FILE";
 
 /// How long the app lets a signed-in `--control` connection sit idle before it closes it, without a
 /// reply. Clients that keep a connection between calls don't use it for more than part of this.
@@ -22,8 +22,8 @@ pub const IDLE_CLOSE: std::time::Duration = std::time::Duration::from_secs(10 * 
 /// folder when there is none.
 pub fn token_file(settings: Option<&Path>, port: u16) -> PathBuf {
     match settings {
-        Some(dir) => dir.join(format!("control-{port}.token")),
-        None => std::env::temp_dir().join(format!("soundcraft-control-{port}.token")),
+        Some(dir) => dir.join(format!("aha-overtone-control-{port}.token")),
+        None => std::env::temp_dir().join(format!("aha-overtone-control-{port}.token")),
     }
 }
 
@@ -48,11 +48,9 @@ pub fn issue(settings: Option<&Path>, port: u16) -> Result<(PathBuf, String), St
 }
 
 /// Where the app keeps its token, and how to name it to a client: the end of every message about
-/// a missing or refused control token. The CLI doesn't guess the app's folder (a portable app
-/// keeps it beside itself), so the person points at the file.
-pub const WHERE_THE_TOKEN_IS: &str = "SoundCraft prints the file it keeps its token in as SOUNDCRAFT_CONTROL_TOKEN_FILE=<path> when it starts \
-(in its settings folder, in SoundCraftData beside a portable app, or in the temp folder); \
-set SOUNDCRAFT_CONTROL_TOKEN_FILE to that file (soundcraft-cli app also takes it as --token-file)";
+/// a missing or refused control token. The printed path can be used without profile lookup.
+pub const WHERE_THE_TOKEN_IS: &str = "Aha Overtone prints its token file as AHA_OVERTONE_CONTROL_TOKEN_FILE=<path> when it starts; \
+set AHA_OVERTONE_CONTROL_TOKEN_FILE to that file (aha-overtone-cli app also takes it as --token-file)";
 
 /// What [`candidates`] found: the tokens to try, best first, and the errors of the token files
 /// that were there but couldn't be read, which a failed sign-in reports.
@@ -63,14 +61,16 @@ pub struct Candidates {
 }
 
 /// The tokens a client tries on the channel on `port`, best first. A file named by `named`
-/// (`--token-file`), else by `$SOUNDCRAFT_CONTROL_TOKEN_FILE`, is the only one. Otherwise the
+/// (`--token-file`), else by `$AHA_OVERTONE_CONTROL_TOKEN_FILE`, is the only one. Otherwise the
 /// settings folder's and the temp folder's files that exist, newest first, so a file an earlier
 /// run left behind doesn't hide the current run's, and the other is tried if the newest is
 /// refused (its time may be off after a clock change). Each file must be the user's own (the same
 /// checks the app made creating it).
 pub fn candidates(named: Option<&Path>, settings: Option<&Path>, port: u16) -> Result<Candidates, String> {
     let given = named.map(Path::to_path_buf).or_else(|| std::env::var_os(TOKEN_FILE_VAR).filter(|v| !v.is_empty()).map(PathBuf::from));
-    candidates_in(given, &[token_file(settings, port), token_file(None, port)], port)
+    let defaults = settings.into_iter().map(|dir| token_file(Some(dir), port))
+        .chain(std::iter::once_with(|| token_file(None, port))).collect::<Vec<_>>();
+    candidates_in(given, &defaults, port)
 }
 
 /// [`candidates`], with the file named (`given`) and the default places (`defaults`).
@@ -91,7 +91,7 @@ fn candidates_in(given: Option<PathBuf>, defaults: &[PathBuf], port: u16) -> Res
     }
     if tokens.is_empty() {
         let why = if errors.is_empty() { format!("no control token for port {port}") } else { errors.join("; ") };
-        return Err(format!("{why}: start SoundCraft with --control {port}. {WHERE_THE_TOKEN_IS}"));
+        return Err(format!("{why}: start Aha Overtone with --control {port}. {WHERE_THE_TOKEN_IS}"));
     }
     Ok(Candidates { tokens, unread: errors })
 }

@@ -13,10 +13,18 @@ struct Invoke {
     stderr: String,
 }
 
-/// Runs the binary in `dir` with empty stdin and without the variables this edition refuses.
+/// Runs the binary in `dir` with empty stdin and no control-port variable.
 fn invoke(dir: &Path, args: &[&str]) -> Invoke {
+    invoke_env(dir, args, None)
+}
+
+fn invoke_env(dir: &Path, args: &[&str], control_port: Option<&str>) -> Invoke {
     let mut cmd = Command::new(crate::common::soundcraft_cli_binary());
-    cmd.env("SOUNDCRAFT_NO_PREFS", "1").env_remove("SOUNDCRAFT_CONFIG_DIR").env_remove("SOUNDCRAFT_CONTROL_PORT");
+    // Only tests that opt in below may use a profile or a port variable.
+    cmd.env("SOUNDCRAFT_NO_PREFS", "1").env_remove("AHA_OVERTONE_CONFIG_DIR").env_remove("AHA_OVERTONE_CONTROL_PORT");
+    if let Some(port) = control_port {
+        cmd.env("AHA_OVERTONE_CONTROL_PORT", port);
+    }
     let out = cmd.current_dir(dir).args(args).stdin(Stdio::null()).output().unwrap();
     Invoke { code: out.status.code().unwrap(), stdout: String::from_utf8(out.stdout).unwrap(), stderr: String::from_utf8(out.stderr).unwrap() }
 }
@@ -36,22 +44,17 @@ fn sandbox(tag: &str) -> PathBuf {
     dir
 }
 
-/// The sample rate of the WAV `name` in `dir`.
-fn rate_of(dir: &Path, name: &str) -> u32 {
-    craft_audio::probe(&std::fs::read(dir.join(name)).unwrap(), None).unwrap().sample_rate
-}
-
-/// Bit depth of the WAV `name` in `dir`, as the probe reports the sample format.
-fn format_of(dir: &Path, name: &str) -> String {
-    format!("{:?}", craft_audio::probe(&std::fs::read(dir.join(name)).unwrap(), None).unwrap().sample_format)
-}
-
-/// Exit 1, nothing on stdout, and exactly `error: {message}` on stderr.
 #[track_caller]
 fn assert_fails(got: &Invoke, message: &str) {
     assert_eq!(got.code, 1, "stderr: {}", got.stderr);
     assert_eq!(got.stdout, "");
     assert_eq!(got.stderr, format!("error: {message}\n"));
+}
+
+/// Exit 0 with nothing on either stream.
+#[track_caller]
+fn assert_silent_success(got: &Invoke) {
+    assert_eq!((got.code, got.stdout.as_str(), got.stderr.as_str()), (0, "", ""));
 }
 
 /// Exit 2, nothing on stdout, and a clap usage error starting with `error: {message}` on stderr.
@@ -65,6 +68,18 @@ fn assert_usage_error(got: &Invoke, message: &str) {
 /// The OS's message for a missing file: error 2 is `ENOENT` on Unix and `ERROR_FILE_NOT_FOUND` on Windows.
 fn not_found() -> std::io::Error {
     std::io::Error::from_raw_os_error(2)
+}
+
+/// Exit 1 with the unreachable message for `port`. The reason is either the OS's refusal, whose text
+/// differs by platform, or the client's connect timeout, which on Windows can expire before a
+/// closed loopback port is refused.
+#[track_caller]
+fn assert_refused(got: &Invoke, port: u16) {
+    assert_eq!((got.code, got.stdout.as_str()), (1, ""));
+    let prefix = format!("error: cannot reach Aha Overtone at 127.0.0.1:{port}: ");
+    let reason = got.stderr.strip_prefix(&prefix).unwrap_or_else(|| panic!("{}", got.stderr));
+    let refused = reason.contains(" (os error ") && reason.ends_with(")\n");
+    assert!(refused || reason == "connection timed out\n", "{}", got.stderr);
 }
 
 // ---- logging ----
@@ -151,6 +166,8 @@ fn repeated_flags_are_usage_errors_in_either_spelling() {
         &["run", "--demo", "--demo"],
         &["run", "--demo", "--sample"],
         &["script", "s.txt", "--keep-going", "--keep-going"],
+        &["app", "--port", "1", "--port", "2", "x"],
+        &["mcp", "--demo", "--demo"],
     ] {
         let got = invoke(&dir, args);
         assert_usage_error(&got, "the argument '--");
@@ -552,6 +569,97 @@ fn in_place_through_a_link_replaces_the_linked_input() {
     for link in ["link.wav", "link.scraft"] {
         assert!(dir.join(link).symlink_metadata().unwrap().file_type().is_symlink(), "{link}");
     }
+}
+
+// ---- app ----
+
+#[test]
+fn app_port_comes_from_the_flag_then_the_environment() {
+    let dir = sandbox("app-env");
+    assert_refused(&invoke_env(&dir, &["app", "session.inspect"], Some("1")), 1);
+    assert_refused(&invoke_env(&dir, &["app", "--port", "2", "session.inspect"], Some("1")), 2);
+    // The flag wins before the variable is read, so a bad one doesn't matter.
+    assert_refused(&invoke_env(&dir, &["app", "--port", "2", "session.inspect"], Some("abc")), 2);
+}
+
+#[test]
+fn app_takes_an_empty_port_variable_as_unset() {
+    if std::net::TcpStream::connect("127.0.0.1:7979").is_ok() {
+        eprintln!("skipped: something listens on 127.0.0.1:7979, the default port");
+        return;
+    }
+    let dir = sandbox("app-env-empty");
+    for empty in ["", "  "] {
+        assert_refused(&invoke_env(&dir, &["app", "session.inspect"], Some(empty)), 7979);
+    }
+}
+
+#[test]
+fn a_bad_port_variable_is_a_usage_error_naming_it() {
+    let dir = sandbox("app-env-bad");
+    for bad in ["abc", "70000", ":80"] {
+        assert_usage_error(
+            &invoke_env(&dir, &["app", "session.inspect"], Some(bad)),
+            &format!("invalid value '{bad}' for 'AHA_OVERTONE_CONTROL_PORT': expected a port, 0-65535, or host:port"),
+        );
+    }
+}
+
+#[test]
+fn app_help_names_the_port_variable() {
+    let got = invoke(&sandbox("app-help"), &["app", "--help"]);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    assert!(got.stdout.contains("[env: AHA_OVERTONE_CONTROL_PORT=]\n          [default: 7979]\n"), "{}", got.stdout);
+}
+
+// ---- mcp ----
+
+#[test]
+fn mcp_accepts_its_flags_in_both_spellings_and_exits_cleanly_on_empty_stdin() {
+    let dir = sandbox("mcp-ok");
+    for args in [vec!["mcp"], vec!["mcp", "--demo"], vec!["mcp", "--headless"], vec!["mcp", "--when-closed", "error"]] {
+        assert_silent_success(&invoke(&dir, &args));
+    }
+    // `--connect` still works for one release and says so on stderr.
+    for args in [vec!["mcp", "--connect", "1"], vec!["mcp", "--connect=1"]] {
+        let got = invoke(&dir, &args);
+        assert_eq!((got.code, got.stdout.as_str()), (0, ""));
+        assert!(got.stderr.contains("--connect is deprecated"), "{}", got.stderr);
+    }
+    // A root prints the confinement line to stderr (never stdout).
+    for args in [&["mcp", "--automation-read-root", "."][..], &["mcp", "--automation-read-root=."][..]] {
+        let got = invoke(&dir, args);
+        assert_eq!((got.code, got.stdout.as_str()), (0, ""));
+        assert!(got.stderr.starts_with("aha-overtone-cli: files confined: read ") && got.stderr.ends_with("; write none\n"), "{}", got.stderr);
+    }
+    // A repeated write-root flag is accepted in either spelling.
+    let twice = invoke(&dir, &["mcp", "--automation-write-root=.", "--automation-write-root", "."]);
+    assert_eq!(twice.code, 0);
+    assert!(
+        twice.stderr.starts_with("aha-overtone-cli: files confined: read none; write ") && !twice.stderr.contains("; write none"),
+        "{}",
+        twice.stderr
+    );
+}
+
+#[test]
+fn mcp_demo_with_connect_is_a_usage_error() {
+    let dir = sandbox("mcp-demo-connect");
+    assert_usage_error(&invoke(&dir, &["mcp", "--demo", "--connect", "1"]), "the argument '--demo' cannot be used with '--connect <PORT>'");
+}
+
+#[test]
+fn mcp_roots_with_connect_are_a_usage_error() {
+    let dir = sandbox("mcp-roots-connect");
+    // Refused before any folder is opened, so a missing one isn't reported.
+    assert_usage_error(
+        &invoke(&dir, &["mcp", "--connect", "1", "--automation-write-root", "missing"]),
+        "the argument '--connect <PORT>' cannot be used with '--automation-write-root <DIR>'",
+    );
+    assert_usage_error(
+        &invoke(&dir, &["mcp", "--automation-read-root=.", "--connect=1"]),
+        "the argument '--automation-read-root <DIR>' cannot be used with '--connect <PORT>'",
+    );
 }
 
 /// Native file paths round-trip on filesystems that accept non-Unicode names. macOS rejects

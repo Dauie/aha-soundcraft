@@ -1,11 +1,9 @@
-//! This edition has no agent server, no control of a running app and no settings folder for the command line.
-//! Run as the real binary: each way to ask for one fails before it answers, reads or writes anything.
+//! The explicit clients and headless MCP do not accept launcher authority or new control options.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-const NO_AGENTS: &str = "Remote and agent commands are unavailable in this Aha edition.\n";
 const NO_OPTIONS: &str = "Launcher, control and profile options are not supported in this edition.\n";
 
 fn tmpdir(tag: &str) -> PathBuf {
@@ -46,43 +44,23 @@ fn refused(dir: &Path, env: &[(&str, &str)], args: &[&str], why: &str) {
 }
 
 #[test]
-fn mcp_and_app_are_refused() {
+fn mcp_and_app_cannot_select_a_launchers_profile() {
     let dir = tmpdir("commands");
-    for args in [
-        &["mcp"][..],
-        &["mcp", "--demo"],
-        &["mcp", "--headless"],
-        &["mcp", "--help"],
-        &["mcp", "--version"],
-        &["help", "mcp"],
-        &["app"],
-        &["app", "session.inspect"],
-        &["app", "--port", "1", "session.inspect"],
-        &["app", "--help"],
-        &["help", "app"],
-    ] {
-        refused(&dir, &[], args, NO_AGENTS);
-    }
+    refused(&dir, &[], &["mcp", "--headless", "--profile-root=foreign"], NO_OPTIONS);
+    refused(&dir, &[], &["app", "session.inspect", "--launch-profile", "nightly-v1"], NO_OPTIONS);
     std::fs::remove_dir_all(dir).unwrap();
 }
 
-/// The folders for agents would confine a server that is not there, so they are refused in both spellings and are
-/// not looked at. The same goes for the control of a running app.
+/// `app` and `mcp` have their own explicit client options; a CLI command cannot start the desktop server.
 #[test]
-fn the_options_for_agents_and_control_are_refused() {
+fn desktop_control_and_out_of_context_root_options_are_refused() {
     let dir = tmpdir("options");
     for args in [
-        &["mcp", "--automation-read-root", "."][..],
-        &["mcp", "--automation-read-root=missing"],
-        &["mcp", "--automation-write-root", "."],
-        &["mcp", "--automation-write-root=missing"],
-        &["mcp", "--automation-bogus=x"],
-        &["mcp", "--connect", "7979"],
-        &["mcp", "--connect=127.0.0.1:1"],
-        &["mcp", "--when-closed", "launch"],
-        &["mcp", "--when-closed=headless"],
-        &["app", "--control-token", "x", "session.inspect"],
+        &["app", "--control-token", "x", "session.inspect"][..],
         &["run", "--cmd", "track.new", "--save", "s.scraft", "--control=9111"],
+        &["run", "--automation-read-root", "."],
+        &["app", "session.inspect", "--automation-write-root=."],
+        &["mcp", "--control=9111"],
     ] {
         refused(&dir, &[], args, NO_OPTIONS);
     }
