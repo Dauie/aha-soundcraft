@@ -9,7 +9,7 @@ pub mod aaf_import;
 pub mod agents;
 pub mod appearance;
 pub mod bounce;
-#[cfg(target_arch = "wasm32")]
+#[cfg(any(target_arch = "wasm32", test))]
 pub mod browser_save;
 pub mod channel_titles;
 pub mod control;
@@ -607,9 +607,9 @@ pub struct SoundApp {
     document_command_status: Option<String>,
     pub audio_health_report: Option<Result<Value, String>>,
     pub services: Services,
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(any(target_arch = "wasm32", test))]
     browser_save: Option<browser_save::Pending>,
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(any(target_arch = "wasm32", test))]
     browser_save_suggestion: Option<(u64, String)>,
     /// Set only by a desktop host after installing an OS menu bar.
     pub native_menu_bar: bool,

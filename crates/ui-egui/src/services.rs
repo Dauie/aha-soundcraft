@@ -9,7 +9,7 @@ pub struct Services {
     pub pick_open_many: Option<Box<dyn Fn(&str) -> Vec<PathBuf>>>,
     /// The purpose and the file to start from.
     pub pick_save: Option<Box<dyn Fn(&str, &Path) -> Option<PathBuf>>>,
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(any(target_arch = "wasm32", test))]
     pub browser_save: Option<Box<dyn Fn(crate::browser_save::Request)>>,
     /// The folder to start in.
     pub pick_folder: Option<Box<dyn Fn(&Path) -> Option<PathBuf>>>,

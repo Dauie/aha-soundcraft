@@ -90,3 +90,43 @@ impl SoundApp {
         });
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::{cell::RefCell, rc::Rc};
+
+    use super::*;
+    use crate::Services;
+    use soundcraft_engine::Engine;
+
+    #[test]
+    fn browser_save_cancellation_keeps_edits_and_save_reuses_the_exact_picked_name() {
+        let sent = Rc::new(RefCell::new(Vec::new()));
+        let submitted = sent.clone();
+        let host = Services {
+            browser_save: Some(Box::new(move |request| submitted.borrow_mut().push(request))),
+            ..Services::default()
+        };
+        let mut app = SoundApp::new(Engine::default(), None, host);
+        app.engine.session_mut().name = "Cancellation proof".into();
+        app.run("session.save", json!({})).unwrap();
+        assert!(app.browser_save_pending());
+        assert!(app.has_unsaved_changes());
+        assert_eq!(sent.borrow().len(), 1);
+        app.finish_browser_save(Outcome::Cancelled);
+        assert!(!app.browser_save_pending());
+        assert!(app.engine.is_dirty() && app.has_unsaved_changes(), "a cancelled browser save must still warn");
+        assert!(app.engine.path.is_none(), "the picker chose no file");
+
+        let chosen = "Mix (1).scraftz";
+        app.run("session.save_as", json!({"path": "Suggested.scraftz"})).unwrap();
+        assert!(!sent.borrow()[1].reuse, "Save As must ask for a file");
+        app.finish_browser_save(Outcome::File { name: chosen.into(), suggested_name: None });
+        assert!(!app.has_unsaved_changes());
+        app.engine.session_mut().name = "Later edit".into();
+        app.run("session.save", json!({})).unwrap();
+        let submitted = sent.borrow();
+        assert!(submitted[2].reuse && !submitted[2].bytes.is_empty());
+        assert_eq!(submitted[2].name, chosen, "Save must submit the exact name from the picker");
+    }
+}

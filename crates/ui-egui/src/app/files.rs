@@ -44,9 +44,9 @@ impl SoundApp {
     }
 
     pub(crate) fn browser_save_pending(&self) -> bool {
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(any(target_arch = "wasm32", test))]
         return self.browser_save.is_some();
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(any(target_arch = "wasm32", test)))]
         false
     }
 

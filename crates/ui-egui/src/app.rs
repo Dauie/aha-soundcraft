@@ -61,9 +61,9 @@ impl SoundApp {
             document_command_status: None,
             audio_health_report: None,
             services,
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(any(target_arch = "wasm32", test))]
             browser_save: None,
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(any(target_arch = "wasm32", test))]
             browser_save_suggestion: None,
             native_menu_bar: false,
             autosave_dir: None,

@@ -202,7 +202,7 @@ impl SoundApp {
     fn run_following(&mut self, id: &str, mut params: Value, follow_notes: bool) -> Result<Value, String> {
         let _language = crate::localization::enter(self.ui.language);
         self.add_timeline_width(id, &mut params);
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(any(target_arch = "wasm32", test))]
         if self.browser_save_pending() && matches!(id, "session.new" | "session.open" | "session.close" | "session.revert" | "app.quit") {
             self.browser_save_busy();
             return Err(self.ui.status.clone());
@@ -227,8 +227,8 @@ impl SoundApp {
             // saved however the command was reached.
             self.capture_plugin_states();
         }
-        #[cfg(target_arch = "wasm32")]
-        if matches!(id, "session.save" | "session.save_as") {
+        #[cfg(any(target_arch = "wasm32", test))]
+        if matches!(id, "session.save" | "session.save_as") && (cfg!(target_arch = "wasm32") || self.services.browser_save.is_some()) {
             return self.begin_browser_save(id, &params);
         }
         let mut params = params;
