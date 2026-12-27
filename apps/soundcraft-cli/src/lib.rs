@@ -90,9 +90,15 @@ pub fn run_with_scanner(args: &[OsString], out: &mut dyn Write, err: &mut dyn Wr
             return e.exit_code();
         }
     };
-    let settings = session_settings(&cli.command, || None);
+    let settings = match session_settings(&cli.command, edition_settings::selected_profile) {
+        Ok(settings) => settings,
+        Err(e) => {
+            outln!(err, "error: {e}");
+            return 1;
+        }
+    };
     // A scan replaces the catalog it writes. Keep the CLI's searches separate from the desktop's.
-    enable(settings.as_ref().map(|dir| dir.join("cli-plugin-scan")));
+    enable(settings.as_deref().and_then(edition_settings::scan_cache));
     match dispatch(cli.command, settings.as_deref(), out, err) {
         Ok(code) => code,
         Err(e) => {
@@ -104,10 +110,10 @@ pub fn run_with_scanner(args: &[OsString], out: &mut dyn Write, err: &mut dyn Wr
 
 /// Only these local commands have a settings folder for the whole run. MCP applies its roots
 /// per call, so it must never give the process-wide scanners access to that folder.
-fn session_settings(command: &Command, resolve: impl FnOnce() -> Option<PathBuf>) -> Option<PathBuf> {
+fn session_settings(command: &Command, resolve: impl FnOnce() -> Result<Option<PathBuf>, CliError>) -> Result<Option<PathBuf>, CliError> {
     match command {
         Command::Run(_) | Command::Script(_) => resolve(),
-        _ => None,
+        _ => Ok(None),
     }
 }
 
@@ -136,7 +142,7 @@ mod scan_tests {
     use super::*;
 
     #[test]
-    fn only_local_sessions_resolve_persistent_scan_settings() -> Result<(), clap::Error> {
+    fn only_local_sessions_resolve_persistent_scan_settings() -> Result<(), Box<dyn std::error::Error>> {
         // Even looking up the directory can write a probe beside a portable executable.
         let cases: &[(&[&str], bool)] = &[
             (&["run"], true),
@@ -150,10 +156,10 @@ mod scan_tests {
             let cli = parse(&args.iter().map(OsString::from).collect::<Vec<_>>())?;
             let settings = session_settings(&cli.command, || {
                 assert!(local, "{args:?} must not probe a profile for scans");
-                Some(PathBuf::from("profile"))
-            });
+                Ok(Some(PathBuf::from("profile")))
+            })?;
             assert_eq!(settings.is_some(), local, "{args:?}");
-            assert_eq!(session_settings(&cli.command, || None), None, "no settings folder: {args:?}");
+            assert_eq!(session_settings(&cli.command, || Ok(None))?, None, "no settings folder: {args:?}");
         }
         Ok(())
     }
@@ -214,7 +220,8 @@ fn studio_inherited(command: Option<&str>) -> bool {
             let allowed = matches!((command, *prefix, *suffix),
                 (Some("app"), "AHA_OVERTONE", "CONTROL_PORT" | "CONTROL_TOKEN_FILE")
                 | (Some("mcp"), "AHA_OVERTONE", "CONTROL_PORT" | "CONTROL_TOKEN_FILE" | "CONFIG_DIR")
-                | (Some("mcp"), "SOUNDCRAFT", "CONFIG_DIR"));
+                | (Some("mcp"), "SOUNDCRAFT", "CONFIG_DIR")
+                | (Some("run" | "script"), "AHA_OVERTONE", "CONFIG_DIR"));
             !allowed && std::env::var_os(format!("{prefix}_{suffix}")).is_some()
         })
     })
