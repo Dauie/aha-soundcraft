@@ -335,7 +335,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Linked Systems" => "Sistemas vinculados",
         "Live Peak" => "Pico en tiempo real",
         "Live RMS" => "RMS en tiempo real",
-        "Loading SoundCraft…" => "Cargando SoundCraft…",
+        "Loading Aha Overtone…" => "Cargando Aha Overtone…",
         "Local Waveform Cache Versions" => "Versiones de la caché local de formas de onda",
         "Lock File Extension" => "Extensión del archivo de bloqueo",
         "LoFi" => "LoFi",
@@ -531,8 +531,8 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Solo for {}" => "Solo de {}",
         "Solo Independent of Linked State" => "Solo independiente del estado de vinculación",
         "Some" => "Algunos",
-        "SoundCraft failed to start: {}" => "SoundCraft no ha podido iniciarse: {}",
-        "SoundCraft Preferences" => "Preferencias de SoundCraft",
+        "Aha Overtone failed to start: {}" => "Aha Overtone no ha podido iniciarse: {}",
+        "Aha Overtone Preferences" => "Preferencias de Aha Overtone",
         "Speed Up" => "Acelerar",
         "Standard VCA Logic for Group Attributes" => "Lógica VCA estándar para atributos de grupo",
         "Start tempo (BPM)" => "Tempo inicial (BPM)",
@@ -657,7 +657,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "a clip on the timeline, which is removed too." => "un clip de la línea de tiempo, que también se quita.",
         "Ableton Link" => "Ableton Link",
         "About" => "Acerca de",
-        "About SoundCraft" => "Acerca de SoundCraft",
+        "About Aha Overtone" => "Acerca de Aha Overtone",
         "Activate HEAT" => "Activar HEAT",
         "Active audio end time is unknown (invalid session sample rate)" => {
             "Se desconoce el final del audio activo (frecuencia de muestreo de la sesión no válida)"
@@ -1791,14 +1791,14 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Solo Safe" => "Bloquear solo",
         "Sort" => "Ordenar",
         "Soundbase" => "Soundbase",
-        "SoundCraft" => "SoundCraft",
-        "SoundCraft hit an internal error (see the log). Restart SoundCraft to be safe." => {
-            "SoundCraft ha sufrido un error interno (consulta el registro). Reinicia SoundCraft por seguridad."
+        "Aha Overtone" => "Aha Overtone",
+        "Aha Overtone hit an internal error (see the log). Restart Aha Overtone to be safe." => {
+            "Aha Overtone ha sufrido un error interno (consulta el registro). Reinicia Aha Overtone por seguridad."
         }
-        "SoundCraft hit an internal error (see the log). Your changes were autosaved: save them, then restart SoundCraft." => {
-            "SoundCraft ha sufrido un error interno (consulta el registro). Tus cambios se guardaron automáticamente: guárdalos y reinicia SoundCraft."
+        "Aha Overtone hit an internal error (see the log). Your changes were autosaved: save them, then restart Aha Overtone." => {
+            "Aha Overtone ha sufrido un error interno (consulta el registro). Tus cambios se guardaron automáticamente: guárdalos y reinicia Aha Overtone."
         }
-        "SoundCraft Session" => "Sesión de SoundCraft",
+        "Aha Overtone Session" => "Sesión de Aha Overtone",
         "SoundFlow" => "SoundFlow",
         "Space Clips…" => "Espaciar clips…",
         "Spanish" => "Español",
@@ -1968,8 +1968,8 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Upper Gain" => "Ganancia superior",
         "Upper Solo" => "Solo superior",
         "Use" => "Usar",
-        "Use Reconnect audio device in Setup › Playback Engine, or restart SoundCraft." => {
-            "Usa Reconectar el dispositivo de audio en Configuración › Motor de reproducción o reinicia SoundCraft."
+        "Use Reconnect audio device in Setup › Playback Engine, or restart Aha Overtone." => {
+            "Usa Reconectar el dispositivo de audio en Configuración › Motor de reproducción o reinicia Aha Overtone."
         }
         "Use Reconnect audio device in Setup › Playback Engine." => {
             "Usa Reconectar el dispositivo de audio en Configuración › Motor de reproducción."
@@ -2261,11 +2261,11 @@ error_templates! {
     "no track" => "no hay pista",
     "not a MIDI clip" => "no es un clip MIDI",
     "not a MIDI or instrument track" => "no es una pista MIDI ni de instrumento",
-    "not a SoundCraft clip group file" => "no es un archivo de grupo de clips de SoundCraft",
+    "not an Aha Overtone clip group file" => "no es un archivo de grupo de clips de Aha Overtone",
     "not a clip group file: {why}" => "no es un archivo de grupo de clips: {why}",
     "not a regular file" => "no es un archivo normal",
-    "not a take SoundCraft recorded" => "no es una toma grabada por SoundCraft",
-    "not in a folder SoundCraft records into" => "no está en una carpeta en la que grabe SoundCraft",
+    "not a take Aha Overtone recorded" => "no es una toma grabada por Aha Overtone",
+    "not in a folder Aha Overtone records into" => "no está en una carpeta en la que grabe Aha Overtone",
     "nothing to clear: pass `clips` or `sources`, or select them in the Clip List" => "nada que borrar: pasa `clips` o `sources`, o selecciónalos en la Lista de clips",
     "nothing to import" => "nada que importar",
     "nothing to move into that folder" => "nada que mover a esa carpeta",
@@ -2349,7 +2349,7 @@ error_templates! {
     "{name}: file is too large to import" => "{name}: el archivo es demasiado grande para importarlo",
     "{name}: no audio" => "{name}: sin audio",
     "{name}: too long for a sample (ten minutes of 192 kHz stereo at most)" => "{name}: demasiado largo para una muestra (como máximo diez minutos en estéreo a 192 kHz)",
-    "{path}: not a SoundCraft track preset" => "{path}: no es un preset de pista de SoundCraft",
+    "{path}: not an Aha Overtone track preset" => "{path}: no es un preset de pista de Aha Overtone",
     "{path}: not a regular file" => "{path}: no es un archivo normal",
     "{path}: too large to import" => "{path}: demasiado grande para importarlo",
     "{name} (video): {why}" => "{name} (vídeo): {why}",

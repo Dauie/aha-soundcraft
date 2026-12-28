@@ -9,9 +9,8 @@ use serde_json::Value;
 
 fn bin() -> Command {
     let mut cmd = Command::new(crate::common::soundcraft_cli_binary());
-    // No settings folder: plain `mcp` serves the in-process engine whatever this machine's agent
-    // settings and ArtCraft Launcher switch say.
-    cmd.env("SOUNDCRAFT_NO_PREFS", "1").env("SOUNDCRAFT_CONFIG_DIR", "");
+    // Disable preferences for the fixture; plain MCP does not look for a window.
+    cmd.env("SOUNDCRAFT_NO_PREFS", "1").env_remove("AHA_OVERTONE_CONFIG_DIR");
     cmd
 }
 
@@ -230,98 +229,13 @@ fn mcp_automation_root_flags_are_checked_up_front() {
     let _ = std::fs::remove_dir_all(base);
 }
 
-/// Plain `mcp` follows the ArtCraft Launcher's switch: off, a session without a window and with
-/// no folders of its own; on (the suite's `AI-MCP` flag and the launcher's list naming
-/// `soundcraft`) with SoundCraft closed and set to work headless, a session kept to the agent
-/// folders of the app's settings.
-#[test]
-fn plain_mcp_follows_the_launchers_switch() {
-    let base = tmpdir("switch");
-    let (settings, launcher, agents, elsewhere) = (base.join("settings"), base.join("mcp"), base.join("agents"), base.join("elsewhere"));
-    for dir in [&settings, &launcher, &agents, &elsewhere] {
-        std::fs::create_dir_all(dir).unwrap();
-    }
-    let agents_s = agents.to_str().unwrap();
-    std::fs::write(
-        settings.join("agents.json"),
-        serde_json::json!({"whenAppClosed": "headless", "readRoot": agents_s, "writeRoot": agents_s}).to_string(),
-    )
-    .unwrap();
-    let cli_path = crate::common::soundcraft_cli_binary().to_string_lossy().into_owned();
-    let apps = serde_json::json!({"version": 1, "apps": [{"id": "soundcraft", "name": "SoundCraft", "command": cli_path, "args": ["mcp"]}]});
-    std::fs::write(launcher.join("apps.json"), apps.to_string()).unwrap();
-    let (settings_s, launcher_s) = (settings.to_str().unwrap(), launcher.to_str().unwrap());
-    let env = |flags: &'static str| [("SOUNDCRAFT_CONFIG_DIR", settings_s), ("CRAFT_FLAGS", flags), ("CRAFT_MCP_DIR", launcher_s)];
-    let calls = [
-        ("agent_folders", serde_json::json!({})),
-        ("save_session", serde_json::json!({"path": elsewhere.join("a.scraft").to_str().unwrap()})),
-        ("save_session", serde_json::json!({"path": agents.join("a.scraft").to_str().unwrap()})),
-    ];
-
-    let (success, stderr, replies) = mcp_session_with(None, &env("-AI-MCP"), &[], &calls[..1]);
-    assert!(success, "{stderr}");
-    assert!(text(&replies[0]).contains("unrestricted"), "switch off: {}", text(&replies[0]));
-
-    let (success, stderr, replies) = mcp_session_with(None, &env("AI-MCP"), &[], &calls);
-    assert!(success, "{stderr}");
-    let folders: Value = serde_json::from_str(text(&replies[0])).unwrap();
-    assert!(folders["write_folder"].as_str().is_some_and(|f| f.ends_with("agents")), "switch on: {folders}");
-    assert_eq!(replies[1]["result"]["isError"], true, "saved outside the agent folder: {}", replies[1]);
-    assert_eq!(replies[2]["result"]["isError"], false, "{}", replies[2]);
-    assert!(std::fs::read_dir(&agents).unwrap().next().is_some() && std::fs::read_dir(&elsewhere).unwrap().next().is_none());
-
-    // Explicit roots keep every call inside them: the server is headless and never asks for the
-    // window (closed and set to `error`, a window lookup would say SoundCraft isn't running).
-    std::fs::write(settings.join("agents.json"), serde_json::json!({"whenAppClosed": "error"}).to_string()).unwrap();
-    let elsewhere_s = elsewhere.to_str().unwrap();
-    let rooted = ["--automation-read-root", elsewhere_s, "--automation-write-root", elsewhere_s];
-    let (success, stderr, replies) = mcp_session_with(None, &env("AI-MCP"), &rooted, &calls[..1]);
-    assert!(success, "{stderr}");
-    let folders: Value = serde_json::from_str(text(&replies[0])).unwrap();
-    assert!(folders["write_folder"].as_str().is_some_and(|f| f.ends_with("elsewhere")), "rooted: {folders}");
-    let _ = std::fs::remove_dir_all(base);
-}
-
-/// Without the suite's `AI-MCP` flag, plain `mcp` follows SoundCraft's own consent: Let AI agents use this window
-/// on Preferences › AI Agents (`connectAgents`, off by default) lets agents into the open window,
-/// so with SoundCraft closed (set to say so) a call answers that it isn't running instead of
-/// working headless; with it off, the call works headless as `mcp` always did. A file without the
-/// setting is off too, whatever Control Port it names. With the flag the setting alone lets
-/// nothing in.
-#[test]
-fn plain_mcp_follows_the_apps_consent_without_the_flag() {
-    let base = tmpdir("consent");
-    let (settings, launcher) = (base.join("settings"), base.join("mcp"));
-    for dir in [&settings, &launcher] {
-        std::fs::create_dir_all(dir).unwrap();
-    }
-    let (settings_s, launcher_s) = (settings.to_str().unwrap(), launcher.to_str().unwrap());
-    let env = |flags: &'static str| [("SOUNDCRAFT_CONFIG_DIR", settings_s), ("CRAFT_FLAGS", flags), ("CRAFT_MCP_DIR", launcher_s)];
-    let save = |saved: Value| std::fs::write(settings.join("agents.json"), saved.to_string()).unwrap();
-    let call = [("inspect_session", serde_json::json!({}))];
-    let reached_for_the_window = |flags: &'static str| {
-        let (success, stderr, replies) = mcp_session_with(None, &env(flags), &[], &call);
-        assert!(success, "{stderr}");
-        replies[0]["result"]["isError"] == true && text(&replies[0]).contains("isn't running")
-    };
-
-    save(serde_json::json!({"whenAppClosed": "error"}));
-    assert!(!reached_for_the_window("-AI-MCP"), "off by default: headless");
-    save(serde_json::json!({"connectAgents": true, "controlPort": 0, "whenAppClosed": "error"}));
-    assert!(reached_for_the_window("-AI-MCP"), "Let AI agents use this window lets agents in without the flag, on any port");
-    assert!(!reached_for_the_window("AI-MCP"), "with the flag only the launcher's switch lets agents in");
-    save(serde_json::json!({"controlPort": 47_391, "whenAppClosed": "error"}));
-    assert!(!reached_for_the_window("-AI-MCP"), "a saved Control Port without the setting lets nothing in");
-    let _ = std::fs::remove_dir_all(base);
-}
-
-/// `mcp --connect` still works for one release and says it is deprecated; `--headless` and
+/// `mcp --connect` keeps accepting the explicit target and notes upstream's deprecation; `--headless` and
 /// `--when-closed` don't mix, and neither goes with `--connect`.
 #[test]
 fn mcp_options_for_the_window() {
     let (success, stderr, replies) = mcp_session(&["--connect", "127.0.0.1:1"], &[("inspect_session", serde_json::json!({}))]);
     assert!(success && stderr.contains("deprecated"), "{stderr}");
-    assert!(text(&replies[0]).contains("cannot reach SoundCraft"), "{}", text(&replies[0]));
+    assert!(text(&replies[0]).contains("cannot reach Aha Overtone"), "{}", text(&replies[0]));
     for (args, needle) in [
         (&["mcp", "--headless", "--when-closed", "launch"][..], "--headless"),
         (&["mcp", "--when-closed", "sometimes"][..], "launch, headless or error"),
@@ -331,6 +245,51 @@ fn mcp_options_for_the_window() {
         let err = String::from_utf8_lossy(&o.stderr);
         assert!(!o.status.success() && err.contains(needle), "{args:?}: {err}");
     }
+}
+
+/// The real binary reports headless file authority with and without explicit roots, independently
+/// of launcher consent or discovery.
+#[test]
+fn mcp_agent_folders_reports_unrestricted_or_explicit_roots() {
+    let base = tmpdir("reported-roots");
+    let (read, write) = (base.join("read"), base.join("elsewhere"));
+    for dir in [&read, &write] {
+        std::fs::create_dir_all(dir).unwrap();
+    }
+    let calls = [("agent_folders", serde_json::json!({}))];
+    let answer = |args: &[&str]| {
+        let (success, stderr, replies) = mcp_session(args, &calls);
+        assert!(success, "{stderr}");
+        assert_eq!(replies[0]["result"]["isError"], false, "{}", replies[0]);
+        serde_json::from_str::<Value>(text(&replies[0])).unwrap()
+    };
+    let plain = answer(&[]);
+    assert_eq!(plain["unrestricted"], true, "plain: {plain}");
+    assert!(plain["read_folder"].is_null() && plain["write_folder"].is_null(), "plain: {plain}");
+
+    let rooted = answer(&["--automation-read-root", read.to_str().unwrap(), "--automation-write-root", write.to_str().unwrap()]);
+    assert_ne!(rooted["unrestricted"], true, "rooted: {rooted}");
+    assert_eq!(rooted["write_folder"].as_str(), resolved(&write).to_str(), "rooted: {rooted}");
+    assert_eq!(rooted["read_folder"].as_str(), resolved(&read).to_str(), "rooted: {rooted}");
+    std::fs::remove_dir_all(base).unwrap();
+}
+
+#[test]
+fn plain_mcp_ignores_the_original_settings_variable() {
+    let dir = tmpdir("old-mcp-settings");
+    let marks = dir.join("plugins.json");
+    std::fs::write(&marks, "{broken").unwrap();
+    let (success, stderr, replies) = mcp_session_with(None, &[
+        ("SOUNDCRAFT_NO_PREFS", "0"),
+        ("SOUNDCRAFT_CONFIG_DIR", dir.to_str().unwrap()),
+        ("AHA_OVERTONE_CONFIG_DIR", ""),
+    ], &[], &[("execute", serde_json::json!({"command": "plugins.set_hidden", "params": {"plugin": "room_reverb", "value": true}}))]);
+    assert!(success, "{stderr}");
+    let set: Value = serde_json::from_str(text(&replies[0])).unwrap();
+    assert_eq!(set["saved"], false, "{set}");
+    assert_eq!(std::fs::read_to_string(&marks).unwrap(), "{broken");
+    assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1);
+    std::fs::remove_dir_all(dir).unwrap();
 }
 
 #[test]
@@ -427,7 +386,7 @@ fn mcp_roots_that_hold_the_settings_folder_keep_plugin_marks() {
     ];
     let (success, stderr, replies) = mcp_session_with(
         None,
-        &[("SOUNDCRAFT_CONFIG_DIR", s), ("SOUNDCRAFT_NO_PREFS", "0")],
+        &[("AHA_OVERTONE_CONFIG_DIR", s), ("SOUNDCRAFT_NO_PREFS", "0")],
         &["--automation-read-root", s, "--automation-write-root", s],
         &calls,
     );

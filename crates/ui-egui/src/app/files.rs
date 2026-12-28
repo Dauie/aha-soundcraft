@@ -39,8 +39,15 @@ impl SoundApp {
     /// The session is modified, a plugin editor gesture still holds a state the session hasn't
     /// taken (see `editor_states_due`), or held instrument parameters are still queued outside
     /// the document. Closing must not discard that queue.
-    pub(crate) fn has_unsaved_changes(&self) -> bool {
-        self.engine.is_dirty() || !self.editor_states.is_empty() || !self.editor_instrument_params.is_empty()
+    pub fn has_unsaved_changes(&self) -> bool {
+        self.engine.is_dirty() || !self.editor_states.is_empty() || !self.editor_instrument_params.is_empty() || self.browser_save_pending()
+    }
+
+    pub(crate) fn browser_save_pending(&self) -> bool {
+        #[cfg(any(target_arch = "wasm32", test))]
+        return self.browser_save.is_some();
+        #[cfg(not(any(target_arch = "wasm32", test)))]
+        false
     }
 
     /// Every two minutes, copy a modified session to the autosave folder (not while recording).
@@ -173,11 +180,11 @@ impl SoundApp {
         let saved = self.engine.is_dirty() && self.write_autosave();
         self.ui.status = if saved {
             crate::localization::text(
-                "SoundCraft hit an internal error (see the log). Your changes were autosaved: save them, then restart SoundCraft.",
+                "Aha Overtone hit an internal error (see the log). Your changes were autosaved: save them, then restart Aha Overtone.",
             )
             .into()
         } else {
-            crate::localization::text("SoundCraft hit an internal error (see the log). Restart SoundCraft to be safe.").into()
+            crate::localization::text("Aha Overtone hit an internal error (see the log). Restart Aha Overtone to be safe.").into()
         };
     }
 
@@ -213,7 +220,7 @@ impl SoundApp {
                     use soundcraft_engine::autosave::PlanKept;
                     let kept = match why {
                         PlanKept::CatalogOff => crate::localized_format!(
-                            "A take recorded into a Media Folder stays on disk while the Media Catalog is off: save your work, turn the Media Catalog back on and restart SoundCraft, then recover “{name}” again to place it.",
+                            "A take recorded into a Media Folder stays on disk while the Media Catalog is off: save your work, turn the Media Catalog back on and restart Aha Overtone, then recover “{name}” again to place it.",
                             name = left.name
                         ),
                         PlanKept::NotListed => crate::localized_format!(
@@ -221,7 +228,7 @@ impl SoundApp {
                             name = left.name
                         ),
                         PlanKept::Away => crate::localized_format!(
-                            "A take recorded into a Media Folder that isn't connected stays on disk: save your work, reconnect that folder and restart SoundCraft, then recover “{name}” again to place it.",
+                            "A take recorded into a Media Folder that isn't connected stays on disk: save your work, reconnect that folder and restart Aha Overtone, then recover “{name}” again to place it.",
                             name = left.name
                         ),
                     };

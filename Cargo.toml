@@ -143,6 +143,24 @@ lto = "thin"
 codegen-units = 16
 debug = 0
 
+[profile.web-release]
+# The browser downloads and compiles the whole program before anything shows, so it is built for size
+# and without symbol names. What draws, lays out or plays on that one thread stays fast.
+inherits = "release"
+opt-level = "z"
+strip = true
+
+[profile.web-release.package.soundcraft-dsp]
+opt-level = 3
+[profile.web-release.package.soundcraft-mix]
+opt-level = 3
+[profile.web-release.package.soundcraft-engine]
+opt-level = 3
+[profile.web-release.package.tiny-skia]
+opt-level = 3
+[profile.web-release.package.vello_cpu]
+opt-level = 3
+
 # Keep the complete egui family and native event bridge on reviewed fork commits.
 [patch.crates-io]
 ecolor = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }

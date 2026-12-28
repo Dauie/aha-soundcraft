@@ -1,0 +1,1335 @@
+{
+  "assets": {
+    "hicolor/128x128/apps/ai.storyteller.soundcraft.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "38b253b06b0fea348baf765f6f1b301dc35bd10bc1d4017906f56c9e898f7c08",
+      "bbox": [
+        11,
+        13,
+        116,
+        115
+      ],
+      "bytes": 3373,
+      "dimensions": [
+        128,
+        128
+      ],
+      "rgba_sha256": "4d069ebadf7060ae251164bcf019413cc42d149ba04e48cd7ede8eefd062b753",
+      "sha256": "c25a776b664e4e5b227058aed62b2e45ff39469b77a3cf132fbe450addeb91a3"
+    },
+    "hicolor/128x128/apps/com.ahaos.studio.overtone.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "38b253b06b0fea348baf765f6f1b301dc35bd10bc1d4017906f56c9e898f7c08",
+      "bbox": [
+        11,
+        13,
+        116,
+        115
+      ],
+      "bytes": 3373,
+      "dimensions": [
+        128,
+        128
+      ],
+      "rgba_sha256": "4d069ebadf7060ae251164bcf019413cc42d149ba04e48cd7ede8eefd062b753",
+      "sha256": "c25a776b664e4e5b227058aed62b2e45ff39469b77a3cf132fbe450addeb91a3"
+    },
+    "hicolor/16x16/apps/ai.storyteller.soundcraft.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "eed8a62a55d2e17737a6f01a5706e5d8a0b32960682c2498c3fb8f108fcbbcfa",
+      "bbox": [
+        1,
+        1,
+        15,
+        15
+      ],
+      "bytes": 540,
+      "dimensions": [
+        16,
+        16
+      ],
+      "rgba_sha256": "550cfb3dd39351ad1ce8cbc2ac430567d47c7bbf115151aad95a7ea55499b2d7",
+      "sha256": "bbf6b9e51d4b8d50a830e66b87599da315780a1668423980641660a326086d7b"
+    },
+    "hicolor/16x16/apps/com.ahaos.studio.overtone.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "eed8a62a55d2e17737a6f01a5706e5d8a0b32960682c2498c3fb8f108fcbbcfa",
+      "bbox": [
+        1,
+        1,
+        15,
+        15
+      ],
+      "bytes": 540,
+      "dimensions": [
+        16,
+        16
+      ],
+      "rgba_sha256": "550cfb3dd39351ad1ce8cbc2ac430567d47c7bbf115151aad95a7ea55499b2d7",
+      "sha256": "bbf6b9e51d4b8d50a830e66b87599da315780a1668423980641660a326086d7b"
+    },
+    "hicolor/24x24/apps/ai.storyteller.soundcraft.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "ab68428ae6164ce96713061c7538aa0520eabceb27d3ff29f016c8543de2db30",
+      "bbox": [
+        2,
+        2,
+        22,
+        22
+      ],
+      "bytes": 804,
+      "dimensions": [
+        24,
+        24
+      ],
+      "rgba_sha256": "5f351448cd6d393a6e767fcc9f1b27f7c84190bbd162985c4eed33e3adcf76ca",
+      "sha256": "d989e5ab9564c58a07ea0c722ba3bde593d280cefe47f6f558f14df984d2b4ed"
+    },
+    "hicolor/24x24/apps/com.ahaos.studio.overtone.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "ab68428ae6164ce96713061c7538aa0520eabceb27d3ff29f016c8543de2db30",
+      "bbox": [
+        2,
+        2,
+        22,
+        22
+      ],
+      "bytes": 804,
+      "dimensions": [
+        24,
+        24
+      ],
+      "rgba_sha256": "5f351448cd6d393a6e767fcc9f1b27f7c84190bbd162985c4eed33e3adcf76ca",
+      "sha256": "d989e5ab9564c58a07ea0c722ba3bde593d280cefe47f6f558f14df984d2b4ed"
+    },
+    "hicolor/256x256/apps/ai.storyteller.soundcraft-nightly.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "9b29129e9354479b0d898c74cb9dc2e8c4da22fb9110f9f71a3b0597dd20472b",
+      "bbox": [
+        22,
+        26,
+        231,
+        230
+      ],
+      "bytes": 6340,
+      "dimensions": [
+        256,
+        256
+      ],
+      "rgba_sha256": "ed386c41e76cf63b16e1cabe2c12abf81586ef0931378a002cdcce6a58dae095",
+      "sha256": "a84e3edd33f3deb6c572bb65ef7aed883cbfffeabf6021a71e27cf170df9fc98"
+    },
+    "hicolor/256x256/apps/ai.storyteller.soundcraft.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "9b29129e9354479b0d898c74cb9dc2e8c4da22fb9110f9f71a3b0597dd20472b",
+      "bbox": [
+        22,
+        26,
+        231,
+        230
+      ],
+      "bytes": 6470,
+      "dimensions": [
+        256,
+        256
+      ],
+      "rgba_sha256": "dd5738622a0e47e7c64883ddcf929ad47664abcbba8d6b6224761286fb36b15f",
+      "sha256": "1064b11e8e7992a347cf64fdca52d7b0f40ff0ba2d653973275e7eae166c36bf"
+    },
+    "hicolor/256x256/apps/com.ahaos.studio.overtone.nightly.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "9b29129e9354479b0d898c74cb9dc2e8c4da22fb9110f9f71a3b0597dd20472b",
+      "bbox": [
+        22,
+        26,
+        231,
+        230
+      ],
+      "bytes": 6340,
+      "dimensions": [
+        256,
+        256
+      ],
+      "rgba_sha256": "ed386c41e76cf63b16e1cabe2c12abf81586ef0931378a002cdcce6a58dae095",
+      "sha256": "a84e3edd33f3deb6c572bb65ef7aed883cbfffeabf6021a71e27cf170df9fc98"
+    },
+    "hicolor/256x256/apps/com.ahaos.studio.overtone.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "9b29129e9354479b0d898c74cb9dc2e8c4da22fb9110f9f71a3b0597dd20472b",
+      "bbox": [
+        22,
+        26,
+        231,
+        230
+      ],
+      "bytes": 6470,
+      "dimensions": [
+        256,
+        256
+      ],
+      "rgba_sha256": "dd5738622a0e47e7c64883ddcf929ad47664abcbba8d6b6224761286fb36b15f",
+      "sha256": "1064b11e8e7992a347cf64fdca52d7b0f40ff0ba2d653973275e7eae166c36bf"
+    },
+    "hicolor/32x32/apps/ai.storyteller.soundcraft.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "12d774d4ebccde5ae0ea93962813cdc1ac7f97567eb4846ce9480af317d329be",
+      "bbox": [
+        2,
+        3,
+        29,
+        29
+      ],
+      "bytes": 991,
+      "dimensions": [
+        32,
+        32
+      ],
+      "rgba_sha256": "7ee027f2c35698ec2a42cefe1749de05c111e9677cbc7e5a496a2a66ffaf3db7",
+      "sha256": "434e5cf9f54ba1a82793e48b54997909d6c5284266d2da5e3e66a0880f250a07"
+    },
+    "hicolor/32x32/apps/com.ahaos.studio.overtone.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "12d774d4ebccde5ae0ea93962813cdc1ac7f97567eb4846ce9480af317d329be",
+      "bbox": [
+        2,
+        3,
+        29,
+        29
+      ],
+      "bytes": 991,
+      "dimensions": [
+        32,
+        32
+      ],
+      "rgba_sha256": "7ee027f2c35698ec2a42cefe1749de05c111e9677cbc7e5a496a2a66ffaf3db7",
+      "sha256": "434e5cf9f54ba1a82793e48b54997909d6c5284266d2da5e3e66a0880f250a07"
+    },
+    "hicolor/48x48/apps/ai.storyteller.soundcraft.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "da45ff48fdd977cd817908a73367e6f96c582ed031d9baf6ba7a4b628009fb74",
+      "bbox": [
+        4,
+        4,
+        44,
+        44
+      ],
+      "bytes": 1452,
+      "dimensions": [
+        48,
+        48
+      ],
+      "rgba_sha256": "c5c1a48504cd1a576561bcb0b64e86b6f1232708e1054409f8c25981103d1c49",
+      "sha256": "cb3daee2d63cee0e2ea3481bfa4f30570a06b5b698a8d96e6c127219db9bea20"
+    },
+    "hicolor/48x48/apps/com.ahaos.studio.overtone.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "da45ff48fdd977cd817908a73367e6f96c582ed031d9baf6ba7a4b628009fb74",
+      "bbox": [
+        4,
+        4,
+        44,
+        44
+      ],
+      "bytes": 1452,
+      "dimensions": [
+        48,
+        48
+      ],
+      "rgba_sha256": "c5c1a48504cd1a576561bcb0b64e86b6f1232708e1054409f8c25981103d1c49",
+      "sha256": "cb3daee2d63cee0e2ea3481bfa4f30570a06b5b698a8d96e6c127219db9bea20"
+    },
+    "hicolor/512x512/apps/ai.storyteller.soundcraft.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "2abe6887315d41acd649ffa655c2643947eb77e7356583d2630724ad43da48fc",
+      "bbox": [
+        44,
+        52,
+        462,
+        460
+      ],
+      "bytes": 13915,
+      "dimensions": [
+        512,
+        512
+      ],
+      "rgba_sha256": "91058e6a234e67feab0b5e3a339b06531e1424ced36521f7c8c9335fb8cc4ece",
+      "sha256": "0d8119aa5f4fc2086f3b029857f58d09a6e4ca8b6737cd5ba0fbb7b7a8cf3eea"
+    },
+    "hicolor/512x512/apps/com.ahaos.studio.overtone.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "2abe6887315d41acd649ffa655c2643947eb77e7356583d2630724ad43da48fc",
+      "bbox": [
+        44,
+        52,
+        462,
+        460
+      ],
+      "bytes": 13915,
+      "dimensions": [
+        512,
+        512
+      ],
+      "rgba_sha256": "91058e6a234e67feab0b5e3a339b06531e1424ced36521f7c8c9335fb8cc4ece",
+      "sha256": "0d8119aa5f4fc2086f3b029857f58d09a6e4ca8b6737cd5ba0fbb7b7a8cf3eea"
+    },
+    "hicolor/64x64/apps/ai.storyteller.soundcraft.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "3efdefdf22b3fe50a20c9e555a3fc40042af0f217c375f921b216cd7b7bc45e2",
+      "bbox": [
+        5,
+        6,
+        58,
+        58
+      ],
+      "bytes": 1955,
+      "dimensions": [
+        64,
+        64
+      ],
+      "rgba_sha256": "f957eecff72664a1265c025d970c82184b60c7ff5f9315005664d13e6fb5c4ef",
+      "sha256": "0e7d3c453d8a46161b2f45b2462502b69b05a5fbbe00f662afb1ea3a4500027a"
+    },
+    "hicolor/64x64/apps/com.ahaos.studio.overtone.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "3efdefdf22b3fe50a20c9e555a3fc40042af0f217c375f921b216cd7b7bc45e2",
+      "bbox": [
+        5,
+        6,
+        58,
+        58
+      ],
+      "bytes": 1955,
+      "dimensions": [
+        64,
+        64
+      ],
+      "rgba_sha256": "f957eecff72664a1265c025d970c82184b60c7ff5f9315005664d13e6fb5c4ef",
+      "sha256": "0e7d3c453d8a46161b2f45b2462502b69b05a5fbbe00f662afb1ea3a4500027a"
+    },
+    "hicolor/scalable/apps/ai.storyteller.soundcraft.svg": {
+      "bytes": 1210,
+      "sha256": "f288f9d9c4f091360fb990c1ddad06818bce7faef1737c23b6884b6ebb7d8063"
+    },
+    "hicolor/scalable/apps/com.ahaos.studio.overtone.svg": {
+      "bytes": 1210,
+      "sha256": "f288f9d9c4f091360fb990c1ddad06818bce7faef1737c23b6884b6ebb7d8063"
+    },
+    "icon.svg": {
+      "bytes": 1210,
+      "sha256": "f288f9d9c4f091360fb990c1ddad06818bce7faef1737c23b6884b6ebb7d8063"
+    },
+    "soundcraft-1024.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "72f21ab4367a01254631f0601d8ff44e7732d84ebe12958668bc83b856d136cb",
+      "bbox": [
+        88,
+        104,
+        924,
+        920
+      ],
+      "bytes": 37667,
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "rgba_sha256": "f883dea3828357790a5e0ec905b14de6a6a9f94eff469a56e098bdafcda852ab",
+      "sha256": "e8e2724b3b799c28cb1b1b2a6aa990aef6e446b7c74d797bfadddabec4afdfe2"
+    },
+    "soundcraft-macos-512.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "cb3c39e11f66936b1e60c72999138a7753e22c218c8dd31abafe2ac490497bbb",
+      "bbox": [
+        83,
+        89,
+        424,
+        423
+      ],
+      "bytes": 31252,
+      "dimensions": [
+        512,
+        512
+      ],
+      "rgba_sha256": "9d2a30c2d15f77e58df0b96112a2622e36978a4a321a9a728ebec6a5d862a47c",
+      "sha256": "28c7d32784d1ae86c215c121062df8c13cf32c23b5387aeb3ceda7e39c5cca42"
+    },
+    "soundcraft-nightly-1024.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "db26b2ea87784068acc335ef5646a1572aaae16ccf9257a20fe6fcc18a678670",
+      "bbox": [
+        168,
+        181,
+        846,
+        843
+      ],
+      "bytes": 75481,
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "rgba_sha256": "d7776547f2fe762049da1ef7c97b9f65d7477c760523ae765b9fc1e4a0723a06",
+      "sha256": "7cd5b80eaec96b91561e15fdb07a47e950dc8d15046a26c5f29d410fa43dd711"
+    },
+    "soundcraft-nightly-macos-512.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "cb3c39e11f66936b1e60c72999138a7753e22c218c8dd31abafe2ac490497bbb",
+      "bbox": [
+        83,
+        89,
+        424,
+        423
+      ],
+      "bytes": 30359,
+      "dimensions": [
+        512,
+        512
+      ],
+      "rgba_sha256": "01d71b42501ccc6c121ecbb9fa7a9bd276f3e679594f7ee428df54f9cedbca37",
+      "sha256": "36625053f44be0b4a93f780d2e3d1e8ee05eb832f7cb6888eb71ecc05e13f42b"
+    },
+    "soundcraft-nightly.icns": {
+      "bytes": 175596,
+      "frames": [
+        {
+          "alpha": [
+            0,
+            237
+          ],
+          "alpha_sha256": "292452bde5ff18d9cff80d5adfedbf9fdd55d538f34eb30fb0ef836d555e7aaa",
+          "bbox": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "bytes": 587,
+          "dimensions": [
+            16,
+            16
+          ],
+          "rgba_sha256": "90e1e6c93706aae989666459558a543ce392ba62626e87fd07ff0f82ebd02696",
+          "sha256": "e83864340d59c959244840e280c5a9e79dfd69c6bd168594f2dba71991a56f07"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "b3711f88ab39220a1e7efa8c963161422d816b8f81177c514de6b10f301edcb4",
+          "bbox": [
+            3,
+            3,
+            29,
+            29
+          ],
+          "bytes": 1257,
+          "dimensions": [
+            32,
+            32
+          ],
+          "rgba_sha256": "d54bb05e6c880d3c5cf703a802980693ba339ba126e618192fecd427786ca4b8",
+          "sha256": "f99c67f17ce1b337f219f9cbf4f3db9cff222545e1421e6e7ae1d7832ea75967"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "eda23c639b4d3d8d7aab4d0031ca9868399cf4fe37ca6b50f4610953b3c9a54b",
+          "bbox": [
+            8,
+            9,
+            55,
+            55
+          ],
+          "bytes": 2802,
+          "dimensions": [
+            64,
+            64
+          ],
+          "rgba_sha256": "7906abe1e02e8351b182bf4fd5df8bef59e7c2595e683dd5575b6069207f5b33",
+          "sha256": "8f0b9262ea0bd8923fe121f11bb0dd19a873363383a083d631081bcd8f5daca5"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "b928c5bb4d76be1e3d4b29edecb3d8878017057d3d836e7094e8df27a2c5df67",
+          "bbox": [
+            19,
+            20,
+            108,
+            108
+          ],
+          "bytes": 5804,
+          "dimensions": [
+            128,
+            128
+          ],
+          "rgba_sha256": "8c1c626291654ae8b9a6e3c3f421a5feb3914f0b68814e72411be1f6b65b48a4",
+          "sha256": "80ce39ad3eea3f1cca447a44f4ba0268e49bcab87848eecaea1045842fe5007d"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "c60bdcd7fdea541d70c09caa0e92d4d6dfb65c0c2a6f858e70ba9a86200738f8",
+          "bbox": [
+            40,
+            43,
+            214,
+            213
+          ],
+          "bytes": 12396,
+          "dimensions": [
+            256,
+            256
+          ],
+          "rgba_sha256": "b4485b0c179f4f73067360378622c81e350723834d6b14ecb70fde43310aa363",
+          "sha256": "1af759ad9095201b7b18be6b56107b5e5851a9ff5168ef8861c218f1e3348d53"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "cb3c39e11f66936b1e60c72999138a7753e22c218c8dd31abafe2ac490497bbb",
+          "bbox": [
+            83,
+            89,
+            424,
+            423
+          ],
+          "bytes": 30359,
+          "dimensions": [
+            512,
+            512
+          ],
+          "rgba_sha256": "01d71b42501ccc6c121ecbb9fa7a9bd276f3e679594f7ee428df54f9cedbca37",
+          "sha256": "36625053f44be0b4a93f780d2e3d1e8ee05eb832f7cb6888eb71ecc05e13f42b"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "db26b2ea87784068acc335ef5646a1572aaae16ccf9257a20fe6fcc18a678670",
+          "bbox": [
+            168,
+            181,
+            846,
+            843
+          ],
+          "bytes": 75481,
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "rgba_sha256": "d7776547f2fe762049da1ef7c97b9f65d7477c760523ae765b9fc1e4a0723a06",
+          "sha256": "7cd5b80eaec96b91561e15fdb07a47e950dc8d15046a26c5f29d410fa43dd711"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "b3711f88ab39220a1e7efa8c963161422d816b8f81177c514de6b10f301edcb4",
+          "bbox": [
+            3,
+            3,
+            29,
+            29
+          ],
+          "bytes": 1257,
+          "dimensions": [
+            32,
+            32
+          ],
+          "rgba_sha256": "d54bb05e6c880d3c5cf703a802980693ba339ba126e618192fecd427786ca4b8",
+          "sha256": "f99c67f17ce1b337f219f9cbf4f3db9cff222545e1421e6e7ae1d7832ea75967"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "eda23c639b4d3d8d7aab4d0031ca9868399cf4fe37ca6b50f4610953b3c9a54b",
+          "bbox": [
+            8,
+            9,
+            55,
+            55
+          ],
+          "bytes": 2802,
+          "dimensions": [
+            64,
+            64
+          ],
+          "rgba_sha256": "7906abe1e02e8351b182bf4fd5df8bef59e7c2595e683dd5575b6069207f5b33",
+          "sha256": "8f0b9262ea0bd8923fe121f11bb0dd19a873363383a083d631081bcd8f5daca5"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "c60bdcd7fdea541d70c09caa0e92d4d6dfb65c0c2a6f858e70ba9a86200738f8",
+          "bbox": [
+            40,
+            43,
+            214,
+            213
+          ],
+          "bytes": 12396,
+          "dimensions": [
+            256,
+            256
+          ],
+          "rgba_sha256": "b4485b0c179f4f73067360378622c81e350723834d6b14ecb70fde43310aa363",
+          "sha256": "1af759ad9095201b7b18be6b56107b5e5851a9ff5168ef8861c218f1e3348d53"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "cb3c39e11f66936b1e60c72999138a7753e22c218c8dd31abafe2ac490497bbb",
+          "bbox": [
+            83,
+            89,
+            424,
+            423
+          ],
+          "bytes": 30359,
+          "dimensions": [
+            512,
+            512
+          ],
+          "rgba_sha256": "01d71b42501ccc6c121ecbb9fa7a9bd276f3e679594f7ee428df54f9cedbca37",
+          "sha256": "36625053f44be0b4a93f780d2e3d1e8ee05eb832f7cb6888eb71ecc05e13f42b"
+        }
+      ],
+      "sha256": "fe9a16a8538146f9c00811980ddd15e2c050cc75635448701d74d38d02c07427"
+    },
+    "soundcraft-nightly.ico": {
+      "bytes": 18517,
+      "frames": [
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "eed8a62a55d2e17737a6f01a5706e5d8a0b32960682c2498c3fb8f108fcbbcfa",
+          "bbox": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "bytes": 530,
+          "dimensions": [
+            16,
+            16
+          ],
+          "rgba_sha256": "cc736fd5a062c7907733d9e21452a928b3a5cafc7ff564793eff250452fe848b",
+          "sha256": "fad522c7d162ca37905555b3ddd106130da06ba2722f549ac62992da799e9361"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "73125edc9a481c0f2c8a46bdf5bc2f0d1821bfb1bd68434b7bb1e0aff3b1d88a",
+          "bbox": [
+            1,
+            0,
+            20,
+            20
+          ],
+          "bytes": 931,
+          "dimensions": [
+            20,
+            20
+          ],
+          "rgba_sha256": "3e3f81b94feda77f752470fe7482d15420a93b566cb2b0c709df6434a6cffccb",
+          "sha256": "89b08df65809756ecb8237f0b913aaba9de4204cb424bf95832cc4ed1142b4c8"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "ab68428ae6164ce96713061c7538aa0520eabceb27d3ff29f016c8543de2db30",
+          "bbox": [
+            2,
+            2,
+            22,
+            22
+          ],
+          "bytes": 791,
+          "dimensions": [
+            24,
+            24
+          ],
+          "rgba_sha256": "0b61f723095632137f9dbfb868e2830259fb9dca8850499386bf770e39d8299d",
+          "sha256": "50ceae65a58ff79706b8637920813e91fd5351ac0a8ec40f1cac015664ad382a"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "12d774d4ebccde5ae0ea93962813cdc1ac7f97567eb4846ce9480af317d329be",
+          "bbox": [
+            2,
+            3,
+            29,
+            29
+          ],
+          "bytes": 972,
+          "dimensions": [
+            32,
+            32
+          ],
+          "rgba_sha256": "7faad86307b87ad3654356d0bc5cbe7d3c80e89e39a6df1fbd85ebbb8f157ac0",
+          "sha256": "ad997a633a5995b5689b4bf24a150b9dff354590d17056340b16565aa523ed36"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "779ad36302ec4f23085528f34b64102f333bf7909ed95f724c0356d63311220d",
+          "bbox": [
+            1,
+            1,
+            39,
+            39
+          ],
+          "bytes": 2046,
+          "dimensions": [
+            40,
+            40
+          ],
+          "rgba_sha256": "e743276dcb7ba33ce3ba70d8f03e826461337e2d35753489cf7f5b74fe17a15d",
+          "sha256": "0657834a2e82f6b9338597b67544f93131b89b6e7a53967121a35414095f1857"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "da45ff48fdd977cd817908a73367e6f96c582ed031d9baf6ba7a4b628009fb74",
+          "bbox": [
+            4,
+            4,
+            44,
+            44
+          ],
+          "bytes": 1448,
+          "dimensions": [
+            48,
+            48
+          ],
+          "rgba_sha256": "e565532b288fa048fe91d7a922bef428786b39271103a6d827152c13a514c22b",
+          "sha256": "9742c8a81828a6b552e14d4f254b72cd16b3ce42ede13665de3fe183647cc9ad"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "3efdefdf22b3fe50a20c9e555a3fc40042af0f217c375f921b216cd7b7bc45e2",
+          "bbox": [
+            5,
+            6,
+            58,
+            58
+          ],
+          "bytes": 1934,
+          "dimensions": [
+            64,
+            64
+          ],
+          "rgba_sha256": "9f4a67ada5f944ef8412529c4148fc956894f9278ee18a7f5109682361d8ebae",
+          "sha256": "fab64ca7909826b7a118984e03aad67ccac87d5e4d1a0e25beb8278374f19fff"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "38b253b06b0fea348baf765f6f1b301dc35bd10bc1d4017906f56c9e898f7c08",
+          "bbox": [
+            11,
+            13,
+            116,
+            115
+          ],
+          "bytes": 3375,
+          "dimensions": [
+            128,
+            128
+          ],
+          "rgba_sha256": "432aa9f76b6f06d37afa9a486c8c5a17ca38dc206da4bc5740208d9a7b78d98e",
+          "sha256": "811ec47e9d5e2837990e52044a6924e22543c04b75fa9aa4c2746a04eff8f7bd"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "9b29129e9354479b0d898c74cb9dc2e8c4da22fb9110f9f71a3b0597dd20472b",
+          "bbox": [
+            22,
+            26,
+            231,
+            230
+          ],
+          "bytes": 6340,
+          "dimensions": [
+            256,
+            256
+          ],
+          "rgba_sha256": "ed386c41e76cf63b16e1cabe2c12abf81586ef0931378a002cdcce6a58dae095",
+          "sha256": "a84e3edd33f3deb6c572bb65ef7aed883cbfffeabf6021a71e27cf170df9fc98"
+        }
+      ],
+      "sha256": "6fabfc601c6104425054430a3d86fb7b607f52db45fabab4f59218dcda09b2b8"
+    },
+    "soundcraft-nightly.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "72f21ab4367a01254631f0601d8ff44e7732d84ebe12958668bc83b856d136cb",
+      "bbox": [
+        88,
+        104,
+        924,
+        920
+      ],
+      "bytes": 36096,
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "rgba_sha256": "26ca5340ade4740c6efcc6ace648242b695dfe60c7d1d0f35eab88ef76629d28",
+      "sha256": "3ce36a7ceab349176d4ce39d0bedf2ff3fb49034dea3d3bd7524c29b4a325361"
+    },
+    "soundcraft.icns": {
+      "bytes": 181352,
+      "frames": [
+        {
+          "alpha": [
+            0,
+            237
+          ],
+          "alpha_sha256": "292452bde5ff18d9cff80d5adfedbf9fdd55d538f34eb30fb0ef836d555e7aaa",
+          "bbox": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "bytes": 587,
+          "dimensions": [
+            16,
+            16
+          ],
+          "rgba_sha256": "40bda26ff4b9980c582f1ae785e59ddb067faf233a099563f75c29fb3216c9c0",
+          "sha256": "6774135a6da03abe2764842c907dd7b57a108de29f233cfac5121e26abb82a5e"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "b3711f88ab39220a1e7efa8c963161422d816b8f81177c514de6b10f301edcb4",
+          "bbox": [
+            3,
+            3,
+            29,
+            29
+          ],
+          "bytes": 1262,
+          "dimensions": [
+            32,
+            32
+          ],
+          "rgba_sha256": "e9ac73ef5a834eac1467ef718c687fdbec14988125701bd46a29bc2730622af6",
+          "sha256": "81c88620943a54704072d0c70c32987c212f43cdc12b75fac1f7c2c98d00c147"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "eda23c639b4d3d8d7aab4d0031ca9868399cf4fe37ca6b50f4610953b3c9a54b",
+          "bbox": [
+            8,
+            9,
+            55,
+            55
+          ],
+          "bytes": 2806,
+          "dimensions": [
+            64,
+            64
+          ],
+          "rgba_sha256": "42c98451a3636d0473dc714483d53c04eaaf9adb5ac54180627e7bf3972af3f4",
+          "sha256": "e0fee35f97b68e4a2030b96b1ddc6e0c2cb7dc5268a20924106ed68bc3eac024"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "b928c5bb4d76be1e3d4b29edecb3d8878017057d3d836e7094e8df27a2c5df67",
+          "bbox": [
+            19,
+            20,
+            108,
+            108
+          ],
+          "bytes": 5744,
+          "dimensions": [
+            128,
+            128
+          ],
+          "rgba_sha256": "34a4a3e095b43e0a1a945b76f2f85ecb8bf7eb15695771c404b2872c1eeb12db",
+          "sha256": "251520d0a5ed7f26660f018739d6addb31b8ec9dfcec86f2cf28e769beb18d8a"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "c60bdcd7fdea541d70c09caa0e92d4d6dfb65c0c2a6f858e70ba9a86200738f8",
+          "bbox": [
+            40,
+            43,
+            214,
+            213
+          ],
+          "bytes": 12559,
+          "dimensions": [
+            256,
+            256
+          ],
+          "rgba_sha256": "68f18f8b945f4896c6062672ab7bf3a126847ca0e6797a3a676ebfddafe530e2",
+          "sha256": "011b9c9de9126d37bf08aa314edbacbe36072ee956ab789e47754cd04e170db0"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "cb3c39e11f66936b1e60c72999138a7753e22c218c8dd31abafe2ac490497bbb",
+          "bbox": [
+            83,
+            89,
+            424,
+            423
+          ],
+          "bytes": 31252,
+          "dimensions": [
+            512,
+            512
+          ],
+          "rgba_sha256": "9d2a30c2d15f77e58df0b96112a2622e36978a4a321a9a728ebec6a5d862a47c",
+          "sha256": "28c7d32784d1ae86c215c121062df8c13cf32c23b5387aeb3ceda7e39c5cca42"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "db26b2ea87784068acc335ef5646a1572aaae16ccf9257a20fe6fcc18a678670",
+          "bbox": [
+            168,
+            181,
+            846,
+            843
+          ],
+          "bytes": 79167,
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "rgba_sha256": "425d320abc78ff97e46d08b6bb99e46db98bc57fc730df6df2a997dcf547545a",
+          "sha256": "d4fd13a6b2fe0ecd5da8caf1e03d34dc7b589e416b093f9e9b57b8be8fd6be32"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "b3711f88ab39220a1e7efa8c963161422d816b8f81177c514de6b10f301edcb4",
+          "bbox": [
+            3,
+            3,
+            29,
+            29
+          ],
+          "bytes": 1262,
+          "dimensions": [
+            32,
+            32
+          ],
+          "rgba_sha256": "e9ac73ef5a834eac1467ef718c687fdbec14988125701bd46a29bc2730622af6",
+          "sha256": "81c88620943a54704072d0c70c32987c212f43cdc12b75fac1f7c2c98d00c147"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "eda23c639b4d3d8d7aab4d0031ca9868399cf4fe37ca6b50f4610953b3c9a54b",
+          "bbox": [
+            8,
+            9,
+            55,
+            55
+          ],
+          "bytes": 2806,
+          "dimensions": [
+            64,
+            64
+          ],
+          "rgba_sha256": "42c98451a3636d0473dc714483d53c04eaaf9adb5ac54180627e7bf3972af3f4",
+          "sha256": "e0fee35f97b68e4a2030b96b1ddc6e0c2cb7dc5268a20924106ed68bc3eac024"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "c60bdcd7fdea541d70c09caa0e92d4d6dfb65c0c2a6f858e70ba9a86200738f8",
+          "bbox": [
+            40,
+            43,
+            214,
+            213
+          ],
+          "bytes": 12559,
+          "dimensions": [
+            256,
+            256
+          ],
+          "rgba_sha256": "68f18f8b945f4896c6062672ab7bf3a126847ca0e6797a3a676ebfddafe530e2",
+          "sha256": "011b9c9de9126d37bf08aa314edbacbe36072ee956ab789e47754cd04e170db0"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "cb3c39e11f66936b1e60c72999138a7753e22c218c8dd31abafe2ac490497bbb",
+          "bbox": [
+            83,
+            89,
+            424,
+            423
+          ],
+          "bytes": 31252,
+          "dimensions": [
+            512,
+            512
+          ],
+          "rgba_sha256": "9d2a30c2d15f77e58df0b96112a2622e36978a4a321a9a728ebec6a5d862a47c",
+          "sha256": "28c7d32784d1ae86c215c121062df8c13cf32c23b5387aeb3ceda7e39c5cca42"
+        }
+      ],
+      "sha256": "9e980a81ab53966130798c11739a8b092708db8938b03670a6c1afbf84efa019"
+    },
+    "soundcraft.ico": {
+      "bytes": 18728,
+      "frames": [
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "eed8a62a55d2e17737a6f01a5706e5d8a0b32960682c2498c3fb8f108fcbbcfa",
+          "bbox": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "bytes": 540,
+          "dimensions": [
+            16,
+            16
+          ],
+          "rgba_sha256": "550cfb3dd39351ad1ce8cbc2ac430567d47c7bbf115151aad95a7ea55499b2d7",
+          "sha256": "bbf6b9e51d4b8d50a830e66b87599da315780a1668423980641660a326086d7b"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "73125edc9a481c0f2c8a46bdf5bc2f0d1821bfb1bd68434b7bb1e0aff3b1d88a",
+          "bbox": [
+            1,
+            0,
+            20,
+            20
+          ],
+          "bytes": 943,
+          "dimensions": [
+            20,
+            20
+          ],
+          "rgba_sha256": "4037eb54ec011273a094c8df7b24a21a5e9ba7ea1abe90939ebe47db2a056373",
+          "sha256": "810f59b27976dec85de724c46b802a7233b0b5e776b950525a39149eeadd102e"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "ab68428ae6164ce96713061c7538aa0520eabceb27d3ff29f016c8543de2db30",
+          "bbox": [
+            2,
+            2,
+            22,
+            22
+          ],
+          "bytes": 804,
+          "dimensions": [
+            24,
+            24
+          ],
+          "rgba_sha256": "5f351448cd6d393a6e767fcc9f1b27f7c84190bbd162985c4eed33e3adcf76ca",
+          "sha256": "d989e5ab9564c58a07ea0c722ba3bde593d280cefe47f6f558f14df984d2b4ed"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "12d774d4ebccde5ae0ea93962813cdc1ac7f97567eb4846ce9480af317d329be",
+          "bbox": [
+            2,
+            3,
+            29,
+            29
+          ],
+          "bytes": 991,
+          "dimensions": [
+            32,
+            32
+          ],
+          "rgba_sha256": "7ee027f2c35698ec2a42cefe1749de05c111e9677cbc7e5a496a2a66ffaf3db7",
+          "sha256": "434e5cf9f54ba1a82793e48b54997909d6c5284266d2da5e3e66a0880f250a07"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "779ad36302ec4f23085528f34b64102f333bf7909ed95f724c0356d63311220d",
+          "bbox": [
+            1,
+            1,
+            39,
+            39
+          ],
+          "bytes": 2050,
+          "dimensions": [
+            40,
+            40
+          ],
+          "rgba_sha256": "790b8cd5877854d9cdbd8d1ba842178ce3783f87a2e78b5262813a3941c35647",
+          "sha256": "6ab1763e1a5a8ce509c2df59ea1b7b75ef8cbfc8664fe6a40b0d56cdda965c61"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "da45ff48fdd977cd817908a73367e6f96c582ed031d9baf6ba7a4b628009fb74",
+          "bbox": [
+            4,
+            4,
+            44,
+            44
+          ],
+          "bytes": 1452,
+          "dimensions": [
+            48,
+            48
+          ],
+          "rgba_sha256": "c5c1a48504cd1a576561bcb0b64e86b6f1232708e1054409f8c25981103d1c49",
+          "sha256": "cb3daee2d63cee0e2ea3481bfa4f30570a06b5b698a8d96e6c127219db9bea20"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "3efdefdf22b3fe50a20c9e555a3fc40042af0f217c375f921b216cd7b7bc45e2",
+          "bbox": [
+            5,
+            6,
+            58,
+            58
+          ],
+          "bytes": 1955,
+          "dimensions": [
+            64,
+            64
+          ],
+          "rgba_sha256": "f957eecff72664a1265c025d970c82184b60c7ff5f9315005664d13e6fb5c4ef",
+          "sha256": "0e7d3c453d8a46161b2f45b2462502b69b05a5fbbe00f662afb1ea3a4500027a"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "38b253b06b0fea348baf765f6f1b301dc35bd10bc1d4017906f56c9e898f7c08",
+          "bbox": [
+            11,
+            13,
+            116,
+            115
+          ],
+          "bytes": 3373,
+          "dimensions": [
+            128,
+            128
+          ],
+          "rgba_sha256": "4d069ebadf7060ae251164bcf019413cc42d149ba04e48cd7ede8eefd062b753",
+          "sha256": "c25a776b664e4e5b227058aed62b2e45ff39469b77a3cf132fbe450addeb91a3"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "9b29129e9354479b0d898c74cb9dc2e8c4da22fb9110f9f71a3b0597dd20472b",
+          "bbox": [
+            22,
+            26,
+            231,
+            230
+          ],
+          "bytes": 6470,
+          "dimensions": [
+            256,
+            256
+          ],
+          "rgba_sha256": "dd5738622a0e47e7c64883ddcf929ad47664abcbba8d6b6224761286fb36b15f",
+          "sha256": "1064b11e8e7992a347cf64fdca52d7b0f40ff0ba2d653973275e7eae166c36bf"
+        }
+      ],
+      "sha256": "41e170f073cfdda66e25e4c93a084ed700ef5b5690624221f6fa9d75030f647e"
+    }
+  },
+  "author": "Aha Studio contributors",
+  "channels": [
+    {
+      "app_id": "com.ahaos.studio.overtone",
+      "channel": "stable",
+      "cli": "aha-overtone-cli",
+      "control_env": "AHA_OVERTONE_CONTROL_",
+      "display": "Aha Overtone",
+      "package": "aha-overtone",
+      "profile": "com.ahaos.studio.overtone",
+      "upgrade_code": "E9113E60-4852-4717-9137-E7B869F65589",
+      "upstream": "SoundCraft"
+    },
+    {
+      "app_id": "com.ahaos.studio.overtone.nightly",
+      "channel": "nightly",
+      "cli": "aha-overtone-nightly-cli",
+      "control_env": "AHA_OVERTONE_NIGHTLY_CONTROL_",
+      "display": "Aha Overtone Nightly",
+      "package": "aha-overtone-nightly",
+      "profile": "com.ahaos.studio.overtone.nightly",
+      "upgrade_code": "46255093-0862-49D4-921F-BCD39B0E2DC4",
+      "upstream": "SoundCraft"
+    }
+  ],
+  "generator": {
+    "path": "packaging/aha_icons.py",
+    "pillow": "12.1.1",
+    "sha256": "60d605d42dc2b63cc0bb6b79561f5a96bee1ae6e829e3a9b656b4f54d782d1ed"
+  },
+  "license": "MIT OR Apache-2.0; trademarks reserved",
+  "method": "Real RGBA exports. Premultiplied Lanczos from native 1024 for 20/40 and Apple 824 at (100,100) on 1024. Nightly: round(0.8 * RGB) per final pixel; copy alpha. No SVG rendering.",
+  "schema": "aha-studio/channel-icons/v1",
+  "source_master": "soundcraft-1024.png",
+  "source_name": "soundcraft"
+}

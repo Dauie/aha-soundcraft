@@ -1,0 +1,141 @@
+{
+  "extensions": [
+    "UI"
+  ],
+  "icon": "assets/app-icon/soundcraft.ico",
+  "id": "aha-overtone",
+  "localization": [],
+  "mode": "dualScope",
+  "name": "Aha Overtone",
+  "payloads": [
+    "NOTICE",
+    "aha-overtone-cli.exe",
+    "aha-overtone.exe"
+  ],
+  "registry": [
+    [
+      "-1",
+      "Software\\Classes\\com.ahaos.studio.overtone.Audio\\shell\\open\\command",
+      "",
+      "\"[#SoundcraftExe]\" \"%1\""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\com.ahaos.studio.overtone.Midi\\shell\\open\\command",
+      "",
+      "\"[#SoundcraftExe]\" \"%1\""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.wav\\OpenWithProgids",
+      "com.ahaos.studio.overtone.Audio",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.aif\\OpenWithProgids",
+      "com.ahaos.studio.overtone.Audio",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.aiff\\OpenWithProgids",
+      "com.ahaos.studio.overtone.Audio",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.flac\\OpenWithProgids",
+      "com.ahaos.studio.overtone.Audio",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.mp3\\OpenWithProgids",
+      "com.ahaos.studio.overtone.Audio",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.mid\\OpenWithProgids",
+      "com.ahaos.studio.overtone.Midi",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.midi\\OpenWithProgids",
+      "com.ahaos.studio.overtone.Midi",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\aha-overtone.exe",
+      "FriendlyAppName",
+      "Aha Overtone"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\aha-overtone.exe\\shell\\open\\command",
+      "",
+      "\"[#SoundcraftExe]\" \"%1\""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\aha-overtone.exe\\SupportedTypes",
+      ".scraft",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\aha-overtone.exe\\SupportedTypes",
+      ".wav",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\aha-overtone.exe\\SupportedTypes",
+      ".aif",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\aha-overtone.exe\\SupportedTypes",
+      ".aiff",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\aha-overtone.exe\\SupportedTypes",
+      ".flac",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\aha-overtone.exe\\SupportedTypes",
+      ".mp3",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\aha-overtone.exe\\SupportedTypes",
+      ".mid",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\aha-overtone.exe\\SupportedTypes",
+      ".midi",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\aha-overtone.exe",
+      "",
+      "[#SoundcraftExe]"
+    ]
+  ],
+  "sources": [
+    "aha-overtone.wxs"
+  ],
+  "upgradeCode": "E9113E60-4852-4717-9137-E7B869F65589"
+}

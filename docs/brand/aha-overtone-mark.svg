@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><title>Aha Overtone</title><defs>
+<linearGradient id="ribbon" x1="40" y1="40" x2="226" y2="226" gradientUnits="userSpaceOnUse">
+<stop stop-color="#2563EB"/><stop offset=".34" stop-color="#5744FF"/>
+<stop offset=".53" stop-color="#8B5CF6"/><stop offset=".73" stop-color="#FF6B8B"/>
+<stop offset="1" stop-color="#FFC557"/></linearGradient>
+<radialGradient id="light" cx="52" cy="60" r="110" gradientUnits="userSpaceOnUse">
+<stop stop-color="#29C7FF" stop-opacity=".9"/><stop offset="1" stop-color="#29C7FF" stop-opacity="0"/></radialGradient>
+<linearGradient id="fold" x1="20" y1="150" x2="120" y2="240" gradientUnits="userSpaceOnUse">
+<stop stop-color="#2563EB"/><stop offset=".47" stop-color="#374DFF"/><stop offset="1" stop-color="#9B55FF"/></linearGradient>
+</defs><g fill="url(#ribbon)" fill-rule="evenodd" stroke-linejoin="round" stroke-linecap="round"><path d="M22 105Q34 93 46 105V151Q34 163 22 151ZM59 70Q71 58 83 70V186Q71 198 59 186ZM96 32Q108 20 120 32V224Q108 236 96 224ZM133 88Q145 76 157 88V168Q145 180 133 168ZM170 56Q182 44 194 56V200Q182 212 170 200ZM207 108Q219 96 231 108V148Q219 160 207 148Z"/></g></svg>

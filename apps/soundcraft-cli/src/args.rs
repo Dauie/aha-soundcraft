@@ -38,9 +38,16 @@ fn write_help() -> &'static str {
     with_formats(&C, "The audio file to write; its extension picks the format ", ENCODE_EXTENSIONS, "")
 }
 
-/// soundcraft-cli: SoundCraft without a window
+/// This build's command, from build.rs: never from the file name or the environment at run time.
+const COMMAND: &str = env!("AHA_CLI_COMMAND");
+
+/// A Nightly build reports its exact feed version; a stable one the engine's version line.
+fn edition_version() -> &'static str {
+    if env!("AHA_CLI_CHANNEL") == "nightly" { env!("AHA_CLI_VERSION") } else { long_version() }
+}
+
 #[derive(Parser)]
-#[command(name = "soundcraft-cli", version = long_version(), propagate_version = true, arg_required_else_help = true)]
+#[command(name = COMMAND, about = concat!(env!("AHA_CLI_DISPLAY"), " without a window"), version = edition_version(), propagate_version = true, arg_required_else_help = true)]
 pub(crate) struct Cli {
     #[command(subcommand)]
     pub(crate) command: Command,
@@ -211,12 +218,9 @@ pub(crate) struct AppArgs {
 
 /// Serve MCP on stdin and stdout
 ///
-/// Plain `mcp` works in the open SoundCraft window while it lets agents in (Let AI agents use this window on
-/// Preferences › AI Agents; with the suite's AI-MCP flag, the ArtCraft Launcher's Settings › AI
-/// agents switch instead), and otherwise in an in-process engine (headless). While SoundCraft is
-/// closed and agents are let in, a call follows the choice on Preferences › AI Agents (start SoundCraft, work headless
-/// in the agent folders, or say SoundCraft isn't running) unless --when-closed overrides it. In the
-/// window, files stay inside the agent folders set on that page.
+/// Plain `mcp` serves an in-process engine (headless). Only an explicit `--connect` reaches
+/// an Aha Overtone window started with `--control`; launcher consent is not read.
+/// Set AHA_OVERTONE_CONFIG_DIR to select the headless profile (empty: no profile).
 ///
 /// The automation roots confine every file the agent's commands read (open, import, presets) and
 /// write (save, bounce, export) in the in-process engine to those folders, links followed, and
@@ -228,12 +232,10 @@ pub(crate) struct McpArgs {
     /// Always serve an in-process engine, never the open window
     #[arg(long)]
     pub(crate) headless: bool,
-    /// What a call does while SoundCraft is closed: launch (start it), headless or error; overrides
-    /// the choice on Preferences › AI Agents
+    /// Accepted for script compatibility; plain MCP stays headless in Aha Overtone
     #[arg(long, value_name = "WHAT", value_parser = when_closed, conflicts_with = "headless")]
     pub(crate) when_closed: Option<WhenAppClosed>,
-    /// Deprecated, removed in a later release: serve a running app's --control channel at this port
-    /// or host:port. Plain `mcp` finds the open window itself
+    /// Serve Aha Overtone's explicitly started --control channel at this port or host:port
     #[arg(long, value_name = "PORT", value_parser = control_target, conflicts_with_all = ["demo", "headless", "when_closed", "automation_read_root", "automation_write_root"])]
     pub(crate) connect: Option<ControlTarget>,
     /// Start the in-process engine from the demo session (implies --headless)
@@ -480,13 +482,13 @@ fn cmd_spec(s: &str) -> Result<CmdSpec, ValueError> {
 /// ([`Command::check_outputs`]), so nothing has run when it is reported.
 pub(crate) fn parse(args: &[OsString]) -> Result<Cli, clap::Error> {
     let mut cmd = Cli::command().mut_subcommands(|sub| sub.mut_args(blank_env_is_unset));
-    let argv = std::iter::once(OsString::from("soundcraft-cli")).chain(args.iter().cloned());
+    let argv = std::iter::once(OsString::from(COMMAND)).chain(args.iter().cloned());
     let matches = match cmd.try_get_matches_from_mut(argv) {
         Err(e) if e.kind() != ErrorKind::DisplayHelp => {
             let Some(flag) = args.iter().take_while(|a| *a != "--").find(|a| *a == "--help" || *a == "-h") else {
                 return Err(name_env_vars(e, &cmd, args));
             };
-            let help = [OsString::from("soundcraft-cli"), args.first().cloned().unwrap_or_default(), flag.clone()];
+            let help = [OsString::from(COMMAND), args.first().cloned().unwrap_or_default(), flag.clone()];
             return Err(cmd.try_get_matches_from_mut(help).err().unwrap_or(e));
         }
         matches => matches?,

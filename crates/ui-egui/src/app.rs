@@ -3,7 +3,7 @@ use super::state::MainWindow;
 use super::{
     ControlRequest, Engine, Gesture, HashMap, HashSet, MeterDisplay, OutputTrouble, Player, Range, Receiver, Samples, SoundApp, TrackId,
     TransportRequest, Trouble, UiState, Value, VecDeque, aaf_import, bounce, dialogs, edit_window, extra_windows, fonts, import, json, menus,
-    midi_editor, mix_window, ops_windows, palette, panels, preferences, recovery, sampler_window, score_editor, shortcuts, theme, updates_ui,
+    midi_editor, mix_window, ops_windows, palette, panels, preferences, recovery, sampler_window, score_editor, shortcuts, theme,
     video_track, video_window, windows,
 };
 
@@ -61,6 +61,10 @@ impl SoundApp {
             document_command_status: None,
             audio_health_report: None,
             services,
+            #[cfg(any(target_arch = "wasm32", test))]
+            browser_save: None,
+            #[cfg(any(target_arch = "wasm32", test))]
+            browser_save_suggestion: None,
             native_menu_bar: false,
             autosave_dir: None,
             fallback_take_dir: None,
@@ -75,7 +79,6 @@ impl SoundApp {
             plugin_browser: crate::plugin_browser::PluginBrowser::default(),
             plugin_slot: crate::plugin_slot::SlotPanel::default(),
             aaf_import: aaf_import::ImportState::default(),
-            updates_rt: updates_ui::Runtime::default(),
             meters: HashMap::new(),
             main_meter: MeterDisplay::default(),
             meter_snapshot: soundcraft_playback::MeterSnapshot::default(),
@@ -93,6 +96,7 @@ impl SoundApp {
             edit_scroll_into_view: None,
             mix_scroll_into_view: None,
             synthetic: Vec::new(),
+            keystrokes: Default::default(),
             synthetic_batch: None,
             synthetic_pointer_active: false,
             synthetic_modifiers: None,
@@ -337,7 +341,6 @@ impl SoundApp {
             import::step(self, ctx);
             #[cfg(any(unix, windows))]
             crate::media_catalog::step(self, ctx);
-            updates_ui::tick(self, ctx);
         }
         let keep_merge = std::mem::take(&mut self.keep_merge);
         if !self.pointer_down {
@@ -555,7 +558,6 @@ impl SoundApp {
         palette::show(self, ui);
         dialogs::show(self, ui);
         aaf_import::show(self, &ctx);
-        updates_ui::show(self, &ctx);
         self.run_framework_dialogs(ui);
         mix_window::announce_send_pre_fader_changes(self, &ctx);
         // Last of the windows: a text field focused anywhere in this pass keeps the next Escape.

@@ -20,11 +20,10 @@ fn invoke(dir: &Path, args: &[&str]) -> Invoke {
 
 fn invoke_env(dir: &Path, args: &[&str], control_port: Option<&str>) -> Invoke {
     let mut cmd = Command::new(crate::common::soundcraft_cli_binary());
-    // No settings folder: plain `mcp` serves the in-process engine whatever this machine's agent
-    // settings and ArtCraft Launcher switch say.
-    cmd.env("SOUNDCRAFT_NO_PREFS", "1").env("SOUNDCRAFT_CONFIG_DIR", "").env_remove("SOUNDCRAFT_CONTROL_PORT");
+    // Only tests that opt in below may use a profile or a port variable.
+    cmd.env("SOUNDCRAFT_NO_PREFS", "1").env_remove("AHA_OVERTONE_CONFIG_DIR").env_remove("AHA_OVERTONE_CONTROL_PORT");
     if let Some(port) = control_port {
-        cmd.env("SOUNDCRAFT_CONTROL_PORT", port);
+        cmd.env("AHA_OVERTONE_CONTROL_PORT", port);
     }
     let out = cmd.current_dir(dir).args(args).stdin(Stdio::null()).output().unwrap();
     Invoke { code: out.status.code().unwrap(), stdout: String::from_utf8(out.stdout).unwrap(), stderr: String::from_utf8(out.stderr).unwrap() }
@@ -61,7 +60,7 @@ fn run_and_script_reuse_unchanged_plugin_scans_across_processes() {
     let scan = |args: &[&str], no_prefs: bool| {
         let result = Command::new(&exe)
             .current_dir(&dir)
-            .env("SOUNDCRAFT_CONFIG_DIR", &dir)
+            .env("AHA_OVERTONE_CONFIG_DIR", &dir)
             .env("SOUNDCRAFT_NO_PREFS", if no_prefs { "1" } else { "0" })
             .env("COMMONPROGRAMW6432", &dir)
             .env("COMMONPROGRAMFILES(X86)", &dir)
@@ -168,7 +167,7 @@ fn not_found() -> std::io::Error {
 #[track_caller]
 fn assert_refused(got: &Invoke, port: u16) {
     assert_eq!((got.code, got.stdout.as_str()), (1, ""));
-    let prefix = format!("error: cannot reach SoundCraft at 127.0.0.1:{port}: ");
+    let prefix = format!("error: cannot reach Aha Overtone at 127.0.0.1:{port}: ");
     let reason = got.stderr.strip_prefix(&prefix).unwrap_or_else(|| panic!("{}", got.stderr));
     let refused = reason.contains(" (os error ") && reason.ends_with(")\n");
     assert!(refused || reason == "connection timed out\n", "{}", got.stderr);
@@ -546,7 +545,7 @@ fn an_output_that_is_an_input_is_refused_before_any_work() {
     for (args, message) in refused {
         let got = invoke(&dir, args);
         assert_usage_error(&got, message);
-        assert!(got.stderr.contains("\nUsage: soundcraft-cli "), "{}", got.stderr);
+        assert!(got.stderr.contains("\nUsage: aha-overtone-cli "), "{}", got.stderr);
     }
     assert_eq!(std::fs::read(dir.join("in.wav")).unwrap(), wav);
     assert_eq!(std::fs::read(dir.join("s.scraft")).unwrap(), session);
@@ -692,7 +691,7 @@ fn a_bad_port_variable_is_a_usage_error_naming_it() {
     for bad in ["abc", "70000", ":80"] {
         assert_usage_error(
             &invoke_env(&dir, &["app", "session.inspect"], Some(bad)),
-            &format!("invalid value '{bad}' for 'SOUNDCRAFT_CONTROL_PORT': expected a port, 0-65535, or host:port"),
+            &format!("invalid value '{bad}' for 'AHA_OVERTONE_CONTROL_PORT': expected a port, 0-65535, or host:port"),
         );
     }
 }
@@ -701,7 +700,7 @@ fn a_bad_port_variable_is_a_usage_error_naming_it() {
 fn app_help_names_the_port_variable() {
     let got = invoke(&sandbox("app-help"), &["app", "--help"]);
     assert_eq!(got.code, 0, "{}", got.stderr);
-    assert!(got.stdout.contains("[env: SOUNDCRAFT_CONTROL_PORT=]\n          [default: 7979]\n"), "{}", got.stdout);
+    assert!(got.stdout.contains("[env: AHA_OVERTONE_CONTROL_PORT=]\n          [default: 7979]\n"), "{}", got.stdout);
 }
 
 // ---- mcp ----
@@ -722,13 +721,13 @@ fn mcp_accepts_its_flags_in_both_spellings_and_exits_cleanly_on_empty_stdin() {
     for args in [&["mcp", "--automation-read-root", "."][..], &["mcp", "--automation-read-root=."][..]] {
         let got = invoke(&dir, args);
         assert_eq!((got.code, got.stdout.as_str()), (0, ""));
-        assert!(got.stderr.starts_with("soundcraft-cli: files confined: read ") && got.stderr.ends_with("; write none\n"), "{}", got.stderr);
+        assert!(got.stderr.starts_with("aha-overtone-cli: files confined: read ") && got.stderr.ends_with("; write none\n"), "{}", got.stderr);
     }
     // A repeated write-root flag is accepted in either spelling.
     let twice = invoke(&dir, &["mcp", "--automation-write-root=.", "--automation-write-root", "."]);
     assert_eq!(twice.code, 0);
     assert!(
-        twice.stderr.starts_with("soundcraft-cli: files confined: read none; write ") && !twice.stderr.contains("; write none"),
+        twice.stderr.starts_with("aha-overtone-cli: files confined: read none; write ") && !twice.stderr.contains("; write none"),
         "{}",
         twice.stderr
     );
@@ -811,8 +810,8 @@ fn run_prints_the_engine_s_warnings_to_stderr() {
     std::fs::write(dir.join("plugins.json"), "{broken").unwrap();
     let out = Command::new(crate::common::soundcraft_cli_binary())
         .env("SOUNDCRAFT_NO_PREFS", "0")
-        .env("SOUNDCRAFT_CONFIG_DIR", &dir)
-        .env_remove("SOUNDCRAFT_CONTROL_PORT")
+        .env("AHA_OVERTONE_CONFIG_DIR", &dir)
+        .env_remove("AHA_OVERTONE_CONTROL_PORT")
         .current_dir(&dir)
         .args(["run", "--cmd", "plugins.list"])
         .stdin(Stdio::null())
@@ -821,5 +820,6 @@ fn run_prints_the_engine_s_warnings_to_stderr() {
     let stderr = String::from_utf8(out.stderr).unwrap();
     assert!(out.status.success(), "{stderr}");
     assert!(stderr.contains("warning: plugin favorites not read"), "moving the broken file aside isn't silent: {stderr}");
+    assert!(!String::from_utf8(out.stdout).unwrap().contains("warning:"), "stdout is for results");
     assert!(dir.join("plugins.json.unreadable").exists());
 }

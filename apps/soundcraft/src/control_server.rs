@@ -74,44 +74,57 @@ pub fn remove_token() {
     }
 }
 
-/// Bind the loopback control listener and return the request receiver. Port 0 picks a free one and the actual port is
+/// Bind the loopback control listener and return the actual port and request receiver on success. Port 0 picks a free one and the actual port is
 /// printed, then the file holding this run's token (in the settings folder `settings`, or the temp folder without
 /// one). Bind, token or spawn failures are logged instead of panicking; without a token nothing is served.
-pub fn start(port: u16, ctx: egui::Context, settings: Option<&Path>) -> Receiver<ControlRequest> {
+pub fn start(port: u16, ctx: egui::Context, settings: Option<&Path>) -> Option<(u16, Receiver<ControlRequest>)> {
     let (tx, rx) = sync_channel::<ControlRequest>(MAX_QUEUED_REQUESTS);
     let listener = match TcpListener::bind(("127.0.0.1", port)) {
         Ok(l) => l,
         Err(e) => {
             log::error!("control server failed to bind 127.0.0.1:{port}: {e}");
-            return rx;
+            return None;
         }
     };
-    let actual = listener.local_addr().map(|a| a.port()).unwrap_or(port);
+    let actual = match listener.local_addr() {
+        Ok(addr) => addr.port(),
+        Err(e) => {
+            log::error!("control server not started: cannot read the bound port: {e}");
+            return None;
+        }
+    };
+    // Hold the original socket until startup succeeds or its token has been cleaned up.
+    let accept = match listener.try_clone() {
+        Ok(accept) => accept,
+        Err(e) => {
+            log::error!("control server not started: cannot share the bound listener: {e}");
+            return None;
+        }
+    };
     let (token_file, token) = match soundcraft_automation::control_token::issue(settings, actual) {
         Ok(issued) => issued,
         Err(e) => {
             log::error!("control server not started: cannot make its token: {e}");
-            return rx;
+            return None;
         }
     };
-    if let Ok(mut file) = TOKEN_FILE.lock() {
-        *file = Some(token_file.clone());
-    }
-    log::info!("control server listening on 127.0.0.1:{actual}; token in {}", token_file.display());
+    *TOKEN_FILE.lock().unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(token_file.clone());
     let token: Arc<str> = token.into();
-    let spawned = std::thread::Builder::new().name("soundcraft-control".into()).spawn(move || accept_loop(listener, tx, ctx, token, LIMITS));
-    // Only a server that is running is announced; the listener went with the thread that failed.
+    let spawned = std::thread::Builder::new().name("soundcraft-control".into()).spawn(move || accept_loop(accept, tx, ctx, token, LIMITS));
+    // Only a server that is running is announced.
     match spawned {
         Ok(_) => {
-            println!("SOUNDCRAFT_CONTROL_PORT={actual}");
-            println!("SOUNDCRAFT_CONTROL_TOKEN_FILE={}", token_file.display());
+            log::info!("control server listening on 127.0.0.1:{actual}; token in {}", token_file.display());
+            println!("AHA_OVERTONE_CONTROL_PORT={actual}");
+            println!("AHA_OVERTONE_CONTROL_TOKEN_FILE={}", token_file.display());
+            Some((actual, rx))
         }
         Err(e) => {
             log::error!("control thread failed: {e}");
             remove_token();
+            None
         }
     }
-    rx
 }
 
 /// A connection's place among [`MAX_CONNECTIONS`], given back when the connection ends (also when
@@ -339,6 +352,28 @@ fn parse_request(line: &str) -> Result<(Value, String, Value), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn zero_port_uses_the_bound_port_and_exit_removes_only_its_token() {
+        let dir = std::env::temp_dir().join(format!("aha-overtone-control-start-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let ctx = egui::Context::default();
+        let (port, _rx) = start(0, ctx.clone(), Some(&dir)).unwrap();
+        assert_ne!(port, 0);
+        let path = soundcraft_automation::control_token::token_file(Some(&dir), port);
+        assert_eq!(path.file_name().unwrap(), format!("aha-overtone-control-{port}.token").as_str());
+        let original = std::fs::read(&path).unwrap();
+        assert!(!original.is_empty());
+        assert!(start(port, ctx, Some(&dir)).is_none(), "a failed bind installed another server");
+        assert_eq!(std::fs::read(&path).unwrap(), original, "a failed bind changed the live server's token");
+        let unrelated = dir.join("keep.txt");
+        std::fs::write(&unrelated, "keep").unwrap();
+        remove_token();
+        assert!(!path.exists());
+        assert!(TcpListener::bind(("127.0.0.1", port)).is_err(), "the port was released before token cleanup");
+        assert_eq!(std::fs::read_to_string(unrelated).unwrap(), "keep");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn lines_are_read_up_to_the_limit() {

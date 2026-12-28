@@ -59,7 +59,7 @@ fn not_found() -> std::io::Error {
 #[track_caller]
 fn assert_refused(got: &Invoke, port: u16) {
     assert_eq!((got.code, got.stdout.as_str()), (1, ""));
-    let prefix = format!("error: cannot reach SoundCraft at 127.0.0.1:{port}: ");
+    let prefix = format!("error: cannot reach Aha Overtone at 127.0.0.1:{port}: ");
     let reason = got.stderr.strip_prefix(&prefix).unwrap_or_else(|| panic!("{}", got.stderr));
     let refused = reason.contains(" (os error ") && reason.ends_with(")\n");
     assert!(refused || reason == "connection timed out\n", "{}", got.stderr);
@@ -69,7 +69,7 @@ fn assert_refused(got: &Invoke, port: u16) {
 fn top_level_help_lists_every_subcommand_on_stdout() {
     let long = invoke(&["--help"]);
     let help = assert_help(&long);
-    assert!(help.starts_with("soundcraft-cli: SoundCraft without a window\n\nUsage: soundcraft-cli <COMMAND>\n"), "{help}");
+    assert!(help.starts_with("Aha Overtone without a window\n\nUsage: aha-overtone-cli <COMMAND>\n"), "{help}");
     for sub in ["info", "convert", "run", "script", "commands", "describe", "app", "mcp", "parity", "plugins", "help"] {
         assert!(help.contains(&format!("\n  {sub} ")), "{sub}: {help}");
     }
@@ -82,7 +82,7 @@ fn top_level_help_lists_every_subcommand_on_stdout() {
 
 #[test]
 fn version_flags_print_the_long_version_to_stdout() {
-    let expected = format!("soundcraft-cli {} ({} {})\n", env!("CARGO_PKG_VERSION"), std::env::consts::OS, std::env::consts::ARCH);
+    let expected = format!("aha-overtone-cli {} ({} {})\n", env!("CARGO_PKG_VERSION"), std::env::consts::OS, std::env::consts::ARCH);
     for spelling in ["--version", "-V"] {
         let got = invoke(&[spelling]);
         assert_eq!((got.code, got.stdout, got.stderr), (0, expected.clone(), String::new()), "{spelling}");
@@ -97,7 +97,7 @@ fn every_subcommand_prints_the_version() {
     for sub in ["info", "convert", "run", "script", "commands", "describe", "app", "mcp", "parity", "plugins"] {
         for spelling in ["--version", "-V"] {
             let got = invoke(&[sub, spelling]);
-            assert_eq!((got.code, got.stdout, got.stderr), (0, format!("soundcraft-cli-{sub} {release}"), String::new()), "{sub} {spelling}");
+            assert_eq!((got.code, got.stdout, got.stderr), (0, format!("aha-overtone-cli-{sub} {release}"), String::new()), "{sub} {spelling}");
         }
     }
 }
@@ -173,7 +173,7 @@ fn every_subcommand_has_help_listing_its_arguments() {
         (
             "app",
             "app [OPTIONS] <METHOD> [JSON]",
-            &["--port <P>", "--compact", "<METHOD>", "[JSON]", "[env: SOUNDCRAFT_CONTROL_PORT", "[default: 7979]"],
+            &["--port <P>", "--compact", "<METHOD>", "[JSON]", "[env: AHA_OVERTONE_CONTROL_PORT", "[default: 7979]"],
         ),
         (
             "mcp",
@@ -194,14 +194,14 @@ fn every_subcommand_has_help_listing_its_arguments() {
     for &(sub, usage, args) in cases {
         let long = invoke(&[sub, "--help"]);
         let help = assert_help(&long);
-        assert!(help.contains(&format!("\nUsage: soundcraft-cli {usage}\n")), "{sub}: {help}");
+        assert!(help.contains(&format!("\nUsage: aha-overtone-cli {usage}\n")), "{sub}: {help}");
         let shared: &[&str] = if matches!(sub, "run" | "script") { &engine } else { &[] };
         for arg in args.iter().chain(shared).chain(&["-h, --help"]) {
             assert!(help.contains(arg), "{sub} lacks {arg}: {help}");
         }
         // `help SUB` is `SUB --help`; `-h` is the one-line-per-flag summary.
         assert_eq!(invoke(&["help", sub]).stdout, long.stdout, "help {sub}");
-        assert!(assert_help(&invoke(&[sub, "-h"])).contains(&format!("\nUsage: soundcraft-cli {usage}\n")), "{sub} -h");
+        assert!(assert_help(&invoke(&[sub, "-h"])).contains(&format!("\nUsage: aha-overtone-cli {usage}\n")), "{sub} -h");
     }
 }
 
@@ -210,8 +210,8 @@ fn help_wins_over_a_mistake_before_it() {
     let help = invoke(&["run", "--help"]).stdout;
     assert_eq!(assert_help(&invoke(&["run", "--bounce", "--help"])), help);
     assert_eq!(assert_help(&invoke(&["run", "--bogus", "--help"])), help);
-    assert!(assert_help(&invoke(&["convert", "--rate", "-h"])).contains("Usage: soundcraft-cli convert"));
-    assert!(assert_help(&invoke(&["mcp", "--connect", "--help"])).contains("Usage: soundcraft-cli mcp"));
+    assert!(assert_help(&invoke(&["convert", "--rate", "-h"])).contains("Usage: aha-overtone-cli convert"));
+    assert!(assert_help(&invoke(&["mcp", "--connect", "--help"])).contains("Usage: aha-overtone-cli mcp"));
     // After `--`, `--help` is a value.
     assert_eq!(invoke(&["info", "--", "--help"]).code, 1);
 }
@@ -347,7 +347,7 @@ fn run_command_failures() {
     // A window command (#2242) says it needs the window rather than that it is unknown.
     assert_fails(
         &invoke(&["run", "--cmd", "window.plugin"]),
-        "window.plugin: `window.plugin` is not available: it needs the open SoundCraft window: run it through `soundcraft-cli mcp` while SoundCraft is open",
+        "window.plugin: `window.plugin` is not available: it needs an open Aha Overtone window: start it with --control and use `aha-overtone-cli app`",
     );
     assert_fails(&invoke(&["run", "--in", "nope.scraft"]), &format!("nope.scraft: {}", not_found()));
     assert_fails(&invoke(&["run", "--in=nope.scraft"]), &format!("nope.scraft: {}", not_found()));

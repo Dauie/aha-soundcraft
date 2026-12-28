@@ -840,7 +840,7 @@ pub fn show(app: &mut SoundApp, ctx: &egui::Context) {
         ui.allocate_exact_size(screen.size(), egui::Sense::click_and_drag());
     });
 
-    let mut window = egui::Window::new(crate::localization::text("SoundCraft Preferences"))
+    let mut window = egui::Window::new(crate::localization::text("Aha Overtone Preferences"))
         .id(egui::Id::unique("preferences_window"))
         .open(&mut open)
         .order(egui::Order::Foreground)
@@ -964,84 +964,8 @@ fn preferences_window_height(screen_height: f32) -> f32 {
     (screen_height - PREFERENCES_SCREEN_MARGIN).clamp(PREFERENCES_MIN_HEIGHT, PREFERENCES_WINDOW_HEIGHT)
 }
 
-/// Whether Preferences lists the AI Agents page: this window takes agents. With the suite's
-/// `AI-MCP` flag the page names the launcher's switch; without it, it has *Let AI agents use this window* (the
-/// consent), Allow Agent Control and the Control Port.
-#[cfg(not(target_arch = "wasm32"))]
-fn agents_page_shown(app: &SoundApp) -> bool {
-    app.agents().is_some()
-}
-
-#[cfg(target_arch = "wasm32")]
-fn agents_page_shown(_: &SoundApp) -> bool {
-    false
-}
-
-/// The AI Agents page over the saved agent settings. A change runs `ui.agent_settings`, which saves
-/// it where `soundcraft-cli mcp` reads it, at once: OK and Cancel don't apply to it, and the page
-/// says so.
-#[cfg(not(target_arch = "wasm32"))]
-fn agents_page(app: &mut SoundApp, ui: &mut egui::Ui) {
-    use craft_automation::agents::AgentSettings;
-    use craft_automation::ui::agents::AgentsPage;
-    use craft_ui::patterns::preferences::SettingsDraft;
-    const KEY: &str = "agents";
-    let Some(agents) = app.agents() else { return };
-    let (settings, status, mcp_flag) = (agents.settings().clone(), agents.status().clone(), agents.mcp_flag());
-    let connect_agents = agents.connect_agents();
-    ui.label(
-        RichText::new(crate::localization::text("These settings are saved as you change them; Cancel doesn't undo them."))
-            .color(Tokens::current().text_dim),
-    );
-    ui.add_space(4.0);
-    if !mcp_flag {
-        // SoundCraft's own consent (`connectAgents`, off by default): without the `AI-MCP` flag it
-        // lets agents into this window, on the Control Port below (0 picks a free one).
-        let mut on = connect_agents;
-        if ui.checkbox(&mut on, crate::localization::text("Let AI agents use this window")).changed()
-            && let Err(e) = app.run(crate::agents::SETTINGS_COMMAND, json!({"connectAgents": on}))
-        {
-            app.ui.status = e;
-            return;
-        }
-        ui.add_space(4.0);
-    }
-    let mut draft = SettingsDraft::default();
-    if draft.replace(&json!({ KEY: &settings })).is_err() {
-        return;
-    }
-    let out = AgentsPage::new(KEY, &mut draft, &status).mcp_flag(mcp_flag).show(ui);
-    // The shared page says where the link stands only with the flag; without it, a link that can't
-    // serve (a Control Port another program holds, a token file that can't be written) is named
-    // here, in the shared page's words, rather than leaving agents refused without a word.
-    if !mcp_flag
-        && !status.launch_flags
-        && let Some(problem) = status.problem.as_ref().filter(|p| !matches!(p, craft_automation::agents::LinkProblem::NotAllowed))
-    {
-        let words = craft_ui::runtime::env::Env::of(ui).words::<craft_automation::ui::agents::AgentsWords>();
-        ui.label(RichText::new(words.problem(problem, "SoundCraft")).color(Tokens::current().text));
-    }
-    if out.browsing.is_some() {
-        // SoundCraft gives the shared page no file service: say so rather than do nothing.
-        app.ui.status = crate::localization::text("Browse… isn't available on this page yet: type the folder's path.").to_owned();
-    }
-    if !out.changed {
-        return;
-    }
-    let Some(next) = draft.get::<AgentSettings>(KEY).filter(|next| *next != settings) else { return };
-    let params = json!({
-        "allowAgentControl": next.allow_agent_control,
-        "controlPort": next.control_port,
-        "readRoot": next.read_root,
-        "writeRoot": next.write_root,
-        "whenAppClosed": next.when_app_closed,
-    });
-    if let Err(e) = app.run(crate::agents::SETTINGS_COMMAND, params) {
-        app.ui.status = e;
-    }
-}
-
-#[cfg(target_arch = "wasm32")]
+/// This edition accepts no launcher or saved consent and never displays an opt-in switch.
+fn agents_page_shown(_: &SoundApp) -> bool { false }
 fn agents_page(_: &mut SoundApp, _: &mut egui::Ui) {}
 
 /// Draws the fixed-order page tabs and highlights pages containing a search match; the AI Agents
@@ -1812,7 +1736,7 @@ mod tests {
                 app,
             );
         harness.run_steps(4);
-        harness.get_by_label("SoundCraft").click();
+        harness.get_by_label(crate::os_window::name_for(crate::os_window::identity())).click();
         harness.run_steps(2);
         harness.get_by_label("Preferences...").click();
         harness.run_steps(2);
@@ -1833,7 +1757,7 @@ mod tests {
                 app,
             );
         harness.run_steps(4);
-        harness.get_by_label("SoundCraft").click();
+        harness.get_by_label(crate::os_window::name_for(crate::os_window::identity())).click();
         harness.run_steps(2);
         assert!(harness.get_by_label("Preferences...").accesskit_node().is_disabled());
     }

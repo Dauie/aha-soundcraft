@@ -6,19 +6,15 @@ use std::path::{Path, PathBuf};
 use soundcraft_ui_egui::docking;
 
 pub(crate) use soundcraft_automation::profile::PORTABLE_MARKER;
+#[cfg(test)]
 use soundcraft_automation::profile::Platform;
 
-/// SoundCraft's settings folder, resolved from the variable lookup `get` (see `Env::from_lookup`):
-/// a validated Nightly profile, otherwise the Stable folder `soundcraft-cli mcp` also finds
-/// (`soundcraft_automation::profile::config_dir_with`: `$SOUNDCRAFT_CONFIG_DIR`, `portable.txt`
-/// beside the executable, the platform default).
-pub fn resolve_config_dir(get: impl Fn(&str) -> Option<OsString>) -> Option<PathBuf> {
-    let exe = std::env::current_exe().ok();
-    // The one place a validated Nightly profile replaces every data root: ui.json, Autosave/,
-    // Presets/ and logs/ all hang off this folder, before any of them is first used.
-    config_dir_with(Platform::current(), get, exe.as_deref().and_then(Path::parent), crate::launch_profile::current().root())
+/// No portable markers or inherited configuration directories in this edition.
+pub fn resolve_config_dir() -> Option<PathBuf> {
+    Some(crate::studio_profile::root().to_path_buf())
 }
 
+#[cfg(test)]
 fn config_dir_with(platform: Platform, env: impl Fn(&str) -> Option<OsString>, exe_dir: Option<&Path>, nightly: Option<&Path>) -> Option<PathBuf> {
     // The compiled Nightly flavor always selects an isolated profile (`launch_profile::prepare`),
     // so this is the complete settings folder and never falls back to Stable data.

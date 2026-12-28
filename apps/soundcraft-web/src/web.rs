@@ -1,6 +1,8 @@
 //! The browser shell: the eframe web runner around [`SoundApp`].
 
 use soundcraft_engine::{Engine, io};
+use crate::browser_write_queue::{self, Destination, DownloadBaseline, Error, Intent, Request, SaveMode};
+use soundcraft_ui_egui::browser_save::{Outcome, Request as SaveRequest};
 use soundcraft_ui_egui::dialogs::Dialog;
 use soundcraft_ui_egui::localization::{self, Language};
 use soundcraft_ui_egui::localized_format;
@@ -20,19 +22,25 @@ fn browser_language() -> Language {
 }
 
 pub fn start() {
+    if !crate::aha_handoff::accepts_page() {
+        crate::aha_handoff::started(false);
+        return;
+    }
     eframe::WebLogger::init(log::LevelFilter::Info).ok();
     io::set_deliver(download);
     wasm_bindgen_futures::spawn_local(async {
         let _language = localization::enter(browser_language());
         if let Some(el) = web_sys::window().and_then(|w| w.document()).and_then(|d| d.get_element_by_id(LOADING_ID)) {
-            el.set_text_content(Some(localization::text("Loading SoundCraft…")));
+            el.set_text_content(Some(localization::text("Loading Aha Overtone…")));
         }
         let Some(document) = web_sys::window().and_then(|w| w.document()) else {
             log::error!("no document");
+            crate::aha_handoff::started(false);
             return;
         };
         let Some(canvas) = document.get_element_by_id(CANVAS_ID).and_then(|e| e.dyn_into::<web_sys::HtmlCanvasElement>().ok()) else {
             log::error!("missing <canvas id=\"{CANVAS_ID}\">");
+            crate::aha_handoff::started(false);
             return;
         };
         let mut options = eframe::WebOptions::default();
@@ -52,17 +60,25 @@ pub fn start() {
                     soundcraft_ui_egui::framework::install_headless(&cc.egui_ctx);
                     let engine = if query().contains("empty") { Engine::default() } else { soundcraft_engine::demo::demo_engine() };
                     let player = soundcraft_playback::Player::new(Arc::new(engine.session().clone()));
-                    let app = SoundApp::new(engine, Some(player), Services::default()).with_control(crate::api::install(cc.egui_ctx.clone()));
-                    Ok(Box::new(WebShell { app, inbox: Rc::default(), samples: Rc::default() }))
+                    let saves = Rc::new(RefCell::new(Vec::new()));
+                    let done = saves.clone();
+                    let ctx = cc.egui_ctx.clone();
+                    let services = Services {
+                        browser_save: Some(Box::new(move |request| save_file(request, done.clone(), ctx.clone()))),
+                        ..Services::default()
+                    };
+                    let app = SoundApp::new(engine, Some(player), services).with_control(crate::api::install(cc.egui_ctx.clone()));
+                    Ok(Box::new(WebShell { app, inbox: Rc::default(), samples: Rc::default(), saves }))
                 }),
             )
             .await;
+        crate::aha_handoff::started(result.is_ok());
         if let Some(el) = document.get_element_by_id(LOADING_ID) {
             match result {
                 Ok(()) => el.remove(),
                 Err(e) => el.set_text_content(Some(&format!(
                     "{} {}",
-                    localized_format!("SoundCraft failed to start: {}", format!("{e:?}")),
+                    localized_format!("Aha Overtone failed to start: {}", format!("{e:?}")),
                     localization::text("A browser with WebGPU or WebGL2 is required.")
                 ))),
             }
@@ -110,7 +126,7 @@ impl Purpose {
 
     fn filter(self) -> (String, Vec<&'static str>) {
         match self {
-            Self::Session => (localization::text("SoundCraft Session").to_owned(), SESSION_EXTS.to_vec()),
+            Self::Session => (localization::text("Aha Overtone Session").to_owned(), SESSION_EXTS.to_vec()),
             Self::Audio => (localization::text("Audio").to_owned(), craft_audio::DECODE_EXTENSIONS.to_vec()),
             Self::Midi => (localization::text("MIDI").to_owned(), MIDI_EXTS.to_vec()),
         }
@@ -129,9 +145,58 @@ struct WebShell {
     app: SoundApp,
     inbox: Inbox,
     samples: SampleInbox,
+    saves: Rc<RefCell<Vec<Outcome>>>,
+}
+
+fn has_save_dialog() -> bool {
+    web_sys::window().and_then(|window| js_sys::Reflect::get(&window, &"showSaveFilePicker".into()).ok())
+        .is_some_and(|value| value.is_function())
+}
+
+fn save_file(save: SaveRequest, done: Rc<RefCell<Vec<Outcome>>>, ctx: egui::Context) {
+    craft_quit::web::hold_leave(true);
+    let request = Request {
+        ticket: (),
+        intent: Intent::Save {
+            document: save.document,
+            mode: if save.reuse { SaveMode::Save } else { SaveMode::SaveAs },
+            download_baseline: DownloadBaseline::KeepLastFile,
+        },
+        destination: Destination::Pick,
+        name: save.name,
+        kind: localization::text("Aha Overtone Session").into(),
+        bytes: save.bytes,
+    };
+    browser_write_queue::submit(request, download, move |(), result| {
+        use browser_write_queue::Outcome as Saved;
+        // Overtone has one open session; any displaced owner is an already closed session.
+        let result = match result {
+            Saved::File { name, suggested_name, .. } => Outcome::File { name, suggested_name },
+            Saved::Downloaded(name) => Outcome::Downloaded(name),
+            Saved::Cancelled => Outcome::Cancelled,
+            Saved::Failed(error) => Outcome::Failed(match error {
+                Error::IdentityUnknown => localization::text("The browser could not verify which file was chosen.").into(),
+                Error::FileChanged => localization::text("The document's file changed. Please save again.").into(),
+                Error::Browser(reason) => reason,
+            }),
+        };
+        done.borrow_mut().push(result);
+        ctx.request_repaint();
+    });
 }
 
 impl WebShell {
+    /// Where the browser can pick a save destination, use it instead of the app's name prompt.
+    fn take_save_prompt(&mut self) {
+        if let Some(Dialog::PathPrompt { cmd, path, .. }) = &self.app.dialogs.open
+            && cmd == "session.save_as" && has_save_dialog()
+        {
+            let path = path.clone();
+            self.app.dialogs.open = None;
+            let _ = self.app.run("session.save_as", serde_json::json!({"path": path}));
+        }
+    }
+
     /// File > Open Session… / Import > Audio… / MIDI… would show a text box for a path, which the
     /// browser can't read (#63, #64). Show the browser's file picker instead.
     fn take_path_prompt(&mut self, ctx: &egui::Context) {
@@ -210,9 +275,19 @@ impl WebShell {
     }
 }
 
+impl WebShell {
+    fn update_leave_warning(&self) {
+        craft_quit::web::hold_leave(self.app.has_unsaved_changes());
+    }
+}
+
 impl eframe::App for WebShell {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.take_drops(ctx);
+        let finished = std::mem::take(&mut *self.saves.borrow_mut());
+        for outcome in finished {
+            self.app.finish_browser_save(outcome);
+        }
         self.take_path_prompt(ctx);
         let pending = std::mem::take(&mut *self.inbox.borrow_mut());
         for (purpose, name, bytes) in pending {
@@ -223,9 +298,11 @@ impl eframe::App for WebShell {
             self.app.load_sample_bytes(&read, bytes);
         }
         self.app.logic(ctx);
+        self.take_save_prompt();
         // A prompt opened during this frame becomes a picker on the next one.
         self.take_path_prompt(ctx);
         self.app.close_path(ctx);
+        self.update_leave_warning();
     }
 
     /// Forward raw input to the shared app hook so scripted gestures and host-key protection behave like the desktop
@@ -237,6 +314,10 @@ impl eframe::App for WebShell {
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.app.ui(ui);
+        self.take_save_prompt();
+        crate::aha_handoff::after_editor(ui);
+        // Visible edits can change the leave decision after logic.
+        self.update_leave_warning();
     }
 }
 

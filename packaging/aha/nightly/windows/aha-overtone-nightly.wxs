@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="Aha Overtone Nightly" Manufacturer="Aha Studio contributors" Version="$(var.Version)" UpgradeCode="46255093-0862-49D4-921F-BCD39B0E2DC4" Scope="perUserOrMachine" Compressed="yes" Language="1033">
+    <SummaryInformation Description="Aha Overtone Nightly digital audio workstation" Manufacturer="Aha Studio contributors" />
+    <?include $(sys.SOURCEFILEDIR)install-policy.wxi?>
+    <!-- Same-version upgrades let successive pre-releases of one X.Y.Z replace each other
+         (MSI versions are numeric, so 1.2.3-rc.1 and 1.2.3-rc.2 are both 1.2.3). -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of Aha Overtone Nightly is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="SoundcraftIcon.ico" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="SoundcraftIcon.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://getartcraft.com/apps/soundcraft" />
+    <Property Id="ARPURLUPDATEINFO" Value="https://getartcraft.com/apps/soundcraft" />
+    <Property Id="ARPHELPLINK" Value="https://discord.gg/artcraft" />
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="CraftSuiteFolder" Name="Aha Studio">
+        <Directory Id="INSTALLFOLDER" Name="Aha Overtone Nightly" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="DesktopFolder" />
+
+    <!-- Keep shortcut consent in one registry view across x86, x64 and ARM64 packages.
+         The component's HKMU key still follows the selected installation context. -->
+    <Property Id="SC_USER_DESKTOP" Secure="yes">
+      <RegistrySearch Id="SoundcraftUserDesktop" Bitness="always32" Root="HKCU" Key="Software\com.ahaos.studio.overtone.nightly" Name="DesktopShortcut" Type="raw" />
+    </Property>
+    <Property Id="SC_MACHINE_DESKTOP" Secure="yes">
+      <RegistrySearch Id="SoundcraftMachineDesktop" Bitness="always32" Root="HKLM" Key="Software\com.ahaos.studio.overtone.nightly" Name="DesktopShortcut" Type="raw" />
+    </Property>
+    <Property Id="SOUNDCRAFT_DESKTOP" Secure="yes" />
+
+    <Feature Id="Main" Title="Aha Overtone Nightly" Level="1">
+      <ComponentGroupRef Id="SoundcraftFiles" />
+    </Feature>
+  <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <UI>
+      <Dialog Id="SoundcraftDesktopDlg" Width="370" Height="220" Title="[ProductName] Setup" NoMinimize="yes">
+        <Control Id="Title" Type="Text" X="20" Y="20" Width="330" Height="30" Text="Desktop shortcut" />
+        <Control Id="Desktop" Type="CheckBox" X="20" Y="65" Width="330" Height="25" Property="SOUNDCRAFT_DESKTOP" CheckBoxValue="1" Text="Create a Aha Overtone Nightly desktop shortcut" />
+        <Control Id="Continue" Type="PushButton" X="214" Y="182" Width="66" Height="20" Default="yes" Text="Continue">
+          <Publish Event="EndDialog" Value="Return" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="290" Y="182" Width="60" Height="20" Cancel="yes" Text="Cancel">
+          <Publish Event="EndDialog" Value="Exit" />
+        </Control>
+      </Dialog>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" Order="2" Condition="NOT Installed" />
+      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="2" Condition="NOT Installed" />
+    </UI>
+    <InstallUISequence>
+      <Show Dialog="SoundcraftDesktopDlg" Before="CostInitialize" Condition="NOT Installed AND NOT WIX_UPGRADE_DETECTED AND NOT REMOVE AND UILevel = 5" />
+    </InstallUISequence>
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="SoundcraftFiles" Directory="INSTALLFOLDER">
+      <Component Id="SoundcraftNotice" Guid="9BD3823D-8A3F-503C-B120-3E95366EA913">
+        <File Id="SoundcraftNoticeFile" Source="$(var.BinDir)\NOTICE" KeyPath="yes" />
+      </Component>
+      <Component Id="SoundcraftDesktop" Bitness="always32" Directory="DesktopFolder" Guid="0AA94DB9-33B6-5ECD-B944-3B06A3016062"
+                 Condition="(NOT Installed AND NOT WIX_UPGRADE_DETECTED AND UILevel = 5 AND SOUNDCRAFT_DESKTOP = &quot;1&quot;) OR (WIX_UPGRADE_DETECTED AND ((ALLUSERS = 1 AND SC_MACHINE_DESKTOP = &quot;#1&quot;) OR (ALLUSERS &lt;&gt; 1 AND SC_USER_DESKTOP = &quot;#1&quot;)))">
+        <Shortcut Id="SoundcraftDesktopShortcut" Name="Aha Overtone Nightly" Target="[#SoundcraftExe]" WorkingDirectory="INSTALLFOLDER" Icon="SoundcraftIcon.ico" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\com.ahaos.studio.overtone.nightly" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+      <Component Id="SoundcraftApp" Guid="8019BA75-5DCB-5E4E-A552-E6A06C426D94">
+        <File Id="SoundcraftExe" Source="$(var.BinDir)\aha-overtone-nightly.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="Aha Overtone Nightly" Description="Aha Overtone Nightly digital audio workstation" WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="SoundcraftIcon.ico" IconIndex="0" />
+        </File>
+
+        <!-- .scraft: Aha Overtone Nightly's own session format; Aha Overtone Nightly is its default app. -->
+        <ProgId Id="com.ahaos.studio.overtone.nightly.Session" Description="Aha Overtone Nightly Session" Icon="SoundcraftExe" IconIndex="0">
+          <Extension Id="scraft" ContentType="application/x-soundcraft-session">
+            <Verb Id="open" Command="Open" TargetFile="SoundcraftExe" Argument="&quot;%1&quot;" />
+          </Extension>
+        </ProgId>
+        <!-- Audio and MIDI files: offered under "Open with" (imported into a session), never forced
+             as the default. -->
+        <ProgId Id="com.ahaos.studio.overtone.nightly.Audio" Description="Audio File" Icon="SoundcraftExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\com.ahaos.studio.overtone.nightly.Audio\shell\open\command" Value="&quot;[#SoundcraftExe]&quot; &quot;%1&quot;" Type="string" />
+        <ProgId Id="com.ahaos.studio.overtone.nightly.Midi" Description="MIDI File" Icon="SoundcraftExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\com.ahaos.studio.overtone.nightly.Midi\shell\open\command" Value="&quot;[#SoundcraftExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.wav\OpenWithProgids" Name="com.ahaos.studio.overtone.nightly.Audio" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.aif\OpenWithProgids" Name="com.ahaos.studio.overtone.nightly.Audio" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.aiff\OpenWithProgids" Name="com.ahaos.studio.overtone.nightly.Audio" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.flac\OpenWithProgids" Name="com.ahaos.studio.overtone.nightly.Audio" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.mp3\OpenWithProgids" Name="com.ahaos.studio.overtone.nightly.Audio" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.mid\OpenWithProgids" Name="com.ahaos.studio.overtone.nightly.Midi" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.midi\OpenWithProgids" Name="com.ahaos.studio.overtone.nightly.Midi" Value="" Type="string" />
+
+        <!-- "Open with" app list and the Run dialog (Win+R "soundcraft"). -->
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\aha-overtone-nightly.exe" Name="FriendlyAppName" Value="Aha Overtone Nightly" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\aha-overtone-nightly.exe\shell\open\command" Value="&quot;[#SoundcraftExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\aha-overtone-nightly.exe\SupportedTypes" Name=".scraft" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\aha-overtone-nightly.exe\SupportedTypes" Name=".wav" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\aha-overtone-nightly.exe\SupportedTypes" Name=".aif" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\aha-overtone-nightly.exe\SupportedTypes" Name=".aiff" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\aha-overtone-nightly.exe\SupportedTypes" Name=".flac" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\aha-overtone-nightly.exe\SupportedTypes" Name=".mp3" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\aha-overtone-nightly.exe\SupportedTypes" Name=".mid" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\aha-overtone-nightly.exe\SupportedTypes" Name=".midi" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\aha-overtone-nightly.exe" Value="[#SoundcraftExe]" Type="string" />
+      <RegistryValue Root="HKMU" Key="Software\com.ahaos.studio.overtone.nightly" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
+      </Component>
+
+      <Component Id="SoundcraftCli" Guid="25ECB689-7217-544D-8923-7C3E542CC4B3">
+        <File Id="SoundcraftCliExe" Source="$(var.BinDir)\aha-overtone-nightly-cli.exe" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+</Wix>

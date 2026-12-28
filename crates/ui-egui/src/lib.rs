@@ -4,20 +4,13 @@
 //! executing commands. It can be replaced without touching anything below it.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
-/// SoundCraft as craft-update knows it, with its 128 px icon and accent colour: the update
-/// prompt shows both, and an AppImage's menu entry gets the icon.
-#[cfg(not(target_arch = "wasm32"))]
-pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
-    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.soundcraft.png")),
-    accent: Some([0x1f, 0xa5, 0xc9]),
-    ..craft_update::suite::SOUNDCRAFT
-};
-
 pub mod aaf_import;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod agents;
 pub mod appearance;
 pub mod bounce;
+#[cfg(any(target_arch = "wasm32", test))]
+pub mod browser_save;
 pub mod channel_titles;
 pub mod control;
 pub mod credits;
@@ -28,6 +21,7 @@ pub mod fonts;
 pub mod framework;
 pub mod icons;
 pub mod import;
+pub mod keystrokes;
 pub mod localization;
 #[cfg(any(unix, windows))]
 pub mod media_catalog;
@@ -613,6 +607,10 @@ pub struct SoundApp {
     document_command_status: Option<String>,
     pub audio_health_report: Option<Result<Value, String>>,
     pub services: Services,
+    #[cfg(any(target_arch = "wasm32", test))]
+    browser_save: Option<browser_save::Pending>,
+    #[cfg(any(target_arch = "wasm32", test))]
+    browser_save_suggestion: Option<(u64, String)>,
     /// Set only by a desktop host after installing an OS menu bar.
     pub native_menu_bar: bool,
     /// Folder for crash-recovery autosaves (native apps set it).
@@ -632,7 +630,6 @@ pub struct SoundApp {
     last_autosave: Option<std::time::Instant>,
     pub dialogs: dialogs::Dialogs,
     pub aaf_import: aaf_import::ImportState,
-    pub(crate) updates_rt: updates_ui::Runtime,
     pub meters: HashMap<TrackId, MeterDisplay>,
     pub main_meter: MeterDisplay,
     /// Reused meter snapshot, taken from the player at an adaptive rate by `logic`: the highest
@@ -658,6 +655,8 @@ pub struct SoundApp {
     pub(crate) edit_scroll_into_view: Option<TrackId>,
     pub(crate) mix_scroll_into_view: Option<TrackId>,
     pub synthetic: Vec<egui::Event>,
+    /// Hands the keys of a slow frame over in steps, so that fast typing loses none.
+    pub(crate) keystrokes: keystrokes::Keystrokes,
     /// The one synthetic batch handed to egui and not yet applied by a settled UI pass. Hidden
     /// logic-only ticks neither apply nor drop it.
     synthetic_batch: Option<Vec<egui::Event>>,

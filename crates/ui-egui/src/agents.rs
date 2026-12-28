@@ -48,6 +48,9 @@ pub struct Agents {
     /// What agent requests may do now; `None` until the link runs.
     scope: Option<Arc<AgentScope>>,
     default_folder: Option<PathBuf>,
+    // Exercise the old scoped channel in headless tests without wired launcher or saved consent.
+    #[cfg(test)]
+    synthetic_link: bool,
 }
 
 impl Agents {
@@ -75,7 +78,9 @@ impl Agents {
             scope_for,
             channel: None,
             scope: None,
-            default_folder: craft_control::agents::default_folder("SoundCraft"),
+            default_folder: None,
+            #[cfg(test)]
+            synthetic_link: false,
         }
     }
 
@@ -86,6 +91,27 @@ impl Agents {
         self.launch.port = Some(port);
         self.launch.launch_flags = true;
         self
+    }
+
+    /// Status for an explicit control server, without a link, a watcher or preference reads.
+    pub fn explicit_control(port: u16) -> Self {
+        let mut launch = AgentLinkStatus::default();
+        launch.port = Some(port);
+        launch.launch_flags = true;
+        Self {
+            link: None,
+            launch,
+            switch: AgentSwitch::fixed(false, false),
+            connect_agents: false,
+            settings: AgentSettings::default(),
+            save: Box::new(|_, _| Err("This connection is managed by the launch options".into())),
+            scope_for: Box::new(|_| Ok(AgentScope { roots: soundcraft_engine::file_access::AutomationRoots::none(), folders: Value::Null })),
+            channel: None,
+            scope: None,
+            default_folder: None,
+            #[cfg(test)]
+            synthetic_link: false,
+        }
     }
 
     /// `default` replaces the default agent folder (tests).
@@ -118,7 +144,9 @@ impl Agents {
     /// Whether agents may use SoundCraft now: with the `AI-MCP` flag the launcher's switch,
     /// without it SoundCraft's own consent (*Let AI agents use this window*).
     pub fn allowed(&self) -> bool {
-        self.switch.allows(self.connect_agents)
+        #[cfg(test)]
+        if self.synthetic_link { return true; }
+        false // No inherited consent, even if a link is supplied by a different caller.
     }
 
     /// Saves `settings` and the consent `connect_agents`, and applies them on the next
@@ -245,20 +273,40 @@ mod tests {
     }
 
     #[test]
-    fn the_window_serves_agents_only_while_the_launcher_switch_names_it() {
+    fn explicit_control_reports_the_port_without_granting_agent_consent() {
+        let mut agents = Agents::explicit_control(38381);
+        agents.sync(&WindowHost::of(&context()));
+        let status = agents.command(&json!({})).unwrap();
+        assert_eq!(status["status"]["port"], 38381);
+        assert_eq!(status["status"]["launchFlags"], true);
+        assert_eq!(status["allowed"], false);
+        assert!(agents.next_request().is_none());
+        assert!(agents.command(&json!({"connectAgents": true})).is_err());
+    }
+
+    /// This edition serves no launcher agents: not from its switch, not from a consent saved by an earlier program.
+    #[test]
+    fn the_window_never_serves_agents_in_this_edition() {
         let ctx = context();
         let host = WindowHost::of(&ctx);
         let dir = folder("switch");
-        let mut off = agents(&dir, AgentSwitch::fixed(true, false), Box::new(no_folders));
-        off.sync(&host);
-        assert!(off.status().port.is_none() && !dir.join(CONNECTION_FILE).exists(), "listening with the switch off");
-        assert!(off.next_request().is_none());
-        let mut on = agents(&dir, AgentSwitch::fixed(true, true), Box::new(no_folders));
-        on.sync(&host);
-        assert!(on.status().port.is_some(), "{:?}", on.status());
-        assert!(dir.join(CONNECTION_FILE).exists(), "the CLI finds the window through the connection file");
-        drop(on);
-        assert!(!dir.join(CONNECTION_FILE).exists(), "a closed window leaves no connection file");
+        for (mcp_flag, launcher) in [(false, false), (false, true), (true, false), (true, true)] {
+            let mut link = agents(&dir, AgentSwitch::fixed(mcp_flag, launcher), Box::new(no_folders));
+            let settings = link.settings().clone();
+            link.set(settings, true).unwrap();
+            link.sync(&host);
+            assert!(!link.allowed(), "flag {mcp_flag}, launcher {launcher}");
+            assert!(link.status().port.is_none(), "listening with flag {mcp_flag}, launcher {launcher}: {:?}", link.status());
+            assert!(link.next_request().is_none());
+            assert!(!dir.join(CONNECTION_FILE).exists(), "a connection file with flag {mcp_flag}, launcher {launcher}");
+        }
+        // Also not in the running window.
+        let mut app = app().with_agents(agents(&dir, AgentSwitch::fixed(true, true), Box::new(no_folders)));
+        for _ in 0..3 {
+            tick(&mut app, &ctx);
+        }
+        assert!(app.agents().unwrap().status().port.is_none());
+        assert!(!dir.join(CONNECTION_FILE).exists());
         let _ = std::fs::remove_dir_all(dir);
     }
 
@@ -304,7 +352,9 @@ mod tests {
             let roots = AutomationRoots::new(&write, &write)?.unwrap_or_else(AutomationRoots::none);
             Ok(AgentScope { roots, folders: json!({"write_folder": folders.write}) })
         });
-        let mut app = app().with_agents(agents(&dir, AgentSwitch::fixed(true, true), scope_for));
+        let mut link = agents(&dir, AgentSwitch::fixed(false, false), scope_for);
+        link.synthetic_link = true;
+        let mut app = app().with_agents(link);
         tick(&mut app, &ctx);
         let connection = craft_control::agents::read_connection(&dir).unwrap().expect("the window publishes where agents connect");
         let token = std::fs::read_to_string(dir.join(craft_control::agents::TOKEN_FILE)).unwrap().trim().to_string();
@@ -347,17 +397,17 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir);
     }
 
+    /// Nobody changes the agent settings in this edition, not even the person.
     #[test]
-    fn only_the_person_changes_the_agent_settings() {
+    fn the_agent_settings_cannot_be_changed() {
         let dir = folder("person");
         let mut app = app().with_agents(agents(&dir, AgentSwitch::fixed(true, true), Box::new(no_folders)));
         let change = json!({"writeRoot": dir});
-        // Under an agent's folders (its request, or a click it queued on Preferences) the change is refused.
         let none = AutomationRoots::none();
         assert!(soundcraft_engine::file_access::confine(Some(&none), || app.run(SETTINGS_COMMAND, change.clone())).is_err());
         assert!(app.agents().unwrap().settings().write_root.is_empty());
-        app.run(SETTINGS_COMMAND, change).unwrap();
-        assert!(!app.agents().unwrap().settings().write_root.is_empty(), "the person's change was not saved");
+        assert!(app.run(SETTINGS_COMMAND, change).is_err());
+        assert!(app.agents().unwrap().settings().write_root.is_empty(), "the settings were changed");
         let _ = std::fs::remove_dir_all(dir);
     }
 
@@ -382,9 +432,9 @@ mod tests {
             assert_eq!(reply["ok"], false, "{key} changed by an agent: {reply}");
         }
         assert!(!app.agents().unwrap().connect_agents() && !app.agents().unwrap().allowed(), "a request let agents in");
-        // The person's own change, from the page, is taken.
-        app.run(SETTINGS_COMMAND, json!({"connectAgents": true})).unwrap();
-        assert!(app.agents().unwrap().allowed(), "the person's Let AI agents use this window was not taken");
+        // This edition has no such consent, so the person's own change is refused too.
+        assert!(app.run(SETTINGS_COMMAND, json!({"connectAgents": true})).is_err());
+        assert!(!app.agents().unwrap().connect_agents() && !app.agents().unwrap().allowed());
         let _ = std::fs::remove_dir_all(dir);
     }
 

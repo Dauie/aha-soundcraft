@@ -1,0 +1,24 @@
+[
+  {
+    "app_id": "com.ahaos.studio.overtone",
+    "channel": "stable",
+    "cli": "aha-overtone-cli",
+    "control_env": "AHA_OVERTONE_CONTROL_",
+    "display": "Aha Overtone",
+    "package": "aha-overtone",
+    "profile": "com.ahaos.studio.overtone",
+    "upgrade_code": "E9113E60-4852-4717-9137-E7B869F65589",
+    "upstream": "SoundCraft"
+  },
+  {
+    "app_id": "com.ahaos.studio.overtone.nightly",
+    "channel": "nightly",
+    "cli": "aha-overtone-nightly-cli",
+    "control_env": "AHA_OVERTONE_NIGHTLY_CONTROL_",
+    "display": "Aha Overtone Nightly",
+    "package": "aha-overtone-nightly",
+    "profile": "com.ahaos.studio.overtone.nightly",
+    "upgrade_code": "46255093-0862-49D4-921F-BCD39B0E2DC4",
+    "upstream": "SoundCraft"
+  }
+]

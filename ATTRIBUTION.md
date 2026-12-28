@@ -53,23 +53,9 @@ here. The subset uses default_fonts; the parent face uses monochrome_emoji_fonts
 
 | Path | Author | Source | License |
 |---|---|---|---|
-| `docs/brand/artcraft-logo.svg` | ArtCraft Team | ArtCraft brand assets | ArtCraft brand terms (`docs/brand/LICENSE-brand.txt`) |
-| `docs/brand/artcraft-logo.png` | ArtCraft Team | ArtCraft brand assets | ArtCraft brand terms |
-| `docs/brand/artcraft-logo-white.svg` | ArtCraft Team | ArtCraft brand assets | ArtCraft brand terms |
-| `docs/brand/artcraft-logo-white.png` | ArtCraft Team | ArtCraft brand assets | ArtCraft brand terms |
-| `docs/brand/artcraft-mark.svg` | ArtCraft Team | ArtCraft brand assets | ArtCraft brand terms |
-| `docs/brand/artcraft-mark.png` | ArtCraft Team | ArtCraft brand assets | ArtCraft brand terms |
-| `docs/brand/artcraft-mark-black.svg` | ArtCraft Team | ArtCraft brand assets | ArtCraft brand terms |
-| `docs/brand/artcraft-mark-black.png` | ArtCraft Team | ArtCraft brand assets | ArtCraft brand terms |
 | `assets/fonts/NotoSansSC-SoundCraftSubset.ttf` | Google LLC / Noto Project Authors | Noto Sans SC variable font, subset to the UI glyph set and pinned at weight 400 (generated with fontTools by `docs/i18n/tools/subset_web_font.py`) | SIL Open Font License 1.1 (`assets/fonts/OFL.txt`) |
 | `assets/fonts/OFL.txt` | Noto Project Authors / SIL | SIL Open Font License 1.1 text | OFL-1.1 |
-| `assets/app-icon/icon.svg` | SoundCraft contributors | original (hand-placed SVG paths; placeholder app icon) | MIT OR Apache-2.0 |
 | `packaging/macos/dmg/` (all files) | @XusBadia | original (macOS DMG window background and layout, from the app icon; see `packaging/macos/dmg/README.md`) | MIT OR Apache-2.0 |
-| `assets/app-icon/soundcraft-1024.png` | SoundCraft contributors | original, rendered from `icon.svg` | MIT OR Apache-2.0 |
-| `assets/app-icon/soundcraft-macos-512.png` | SoundCraft contributors | original, rendered from `icon.svg` | MIT OR Apache-2.0 |
-| `assets/app-icon/soundcraft.icns` | SoundCraft contributors | original, rendered from `icon.svg` | MIT OR Apache-2.0 |
-| `assets/app-icon/soundcraft.ico` | SoundCraft contributors | original, rendered from `icon.svg` | MIT OR Apache-2.0 |
-| `assets/app-icon/hicolor/` | SoundCraft contributors | original, rendered from `icon.svg` (16–512 px PNGs and the scalable SVG) | MIT OR Apache-2.0 |
 | `assets/app-icon/soundcraft-nightly.png` | SoundCraft contributors | original, rendered from `icon.svg` with the Nightly badge | MIT OR Apache-2.0 |
 | `assets/app-icon/soundcraft-nightly-macos-512.png` | SoundCraft contributors | original, rendered from `icon.svg` with the Nightly badge | MIT OR Apache-2.0 |
 | `assets/app-icon/soundcraft-nightly.icns` | SoundCraft contributors | original, rendered from `icon.svg` with the Nightly badge | MIT OR Apache-2.0 |
@@ -86,3 +72,92 @@ contribute it here under Apache-2.0 OR MIT. It is not taken from another product
 ## FreeBSD audio
 
 The FreeBSD build uses [Storytold’s CPAL 0.18.2 fork](https://github.com/storytold/cpal/tree/46a1628163deed5c3304e042897cf061df6e6ab1) (Apache-2.0) with the [pulseaudio 0.3.2 client](https://crates.io/crates/pulseaudio/0.3.2) (MIT). Its licence is in `NOTICE`.
+
+## Aha Overtone — replacement artwork
+
+Only the files below have been replaced. Earlier descriptions of their drawing, rendering and licences apply to the upstream revisions, not to these bytes. The following channel supplement also replaces Nightly assets. Other authors, screenshots and their grants are unchanged. No trademark rights are granted.
+
+| Path | Title | Author | Source | Licence | Used for |
+|---|---|---|---|---|---|
+| `assets/app-icon/hicolor/128x128/apps/ai.storyteller.soundcraft.png` | Aha Overtone application icon | Aha Studio contributors | Original work | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) | Application artwork |
+| `assets/app-icon/hicolor/16x16/apps/ai.storyteller.soundcraft.png` | Aha Overtone application icon | Aha Studio contributors | Original work | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) | Application artwork |
+| `assets/app-icon/hicolor/24x24/apps/ai.storyteller.soundcraft.png` | Aha Overtone application icon | Aha Studio contributors | Original work | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) | Application artwork |
+| `assets/app-icon/hicolor/256x256/apps/ai.storyteller.soundcraft.png` | Aha Overtone application icon | Aha Studio contributors | Original work | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) | Application artwork |
+| `assets/app-icon/hicolor/32x32/apps/ai.storyteller.soundcraft.png` | Aha Overtone application icon | Aha Studio contributors | Original work | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) | Application artwork |
+| `assets/app-icon/hicolor/48x48/apps/ai.storyteller.soundcraft.png` | Aha Overtone application icon | Aha Studio contributors | Original work | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) | Application artwork |
+| `assets/app-icon/hicolor/512x512/apps/ai.storyteller.soundcraft.png` | Aha Overtone application icon | Aha Studio contributors | Original work | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) | Application artwork |
+| `assets/app-icon/hicolor/64x64/apps/ai.storyteller.soundcraft.png` | Aha Overtone application icon | Aha Studio contributors | Original work | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) | Application artwork |
+| `assets/app-icon/hicolor/scalable/apps/ai.storyteller.soundcraft.svg` | Aha Overtone application icon | Aha Studio contributors | Original work | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) | Application artwork |
+| `assets/app-icon/icon.svg` | Aha Overtone application icon | Aha Studio contributors | Original work | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) | Application artwork |
+| `assets/app-icon/soundcraft-1024.png` | Aha Overtone application icon | Aha Studio contributors | Original work | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) | Application artwork |
+| `assets/app-icon/soundcraft-macos-512.png` | Aha Overtone application icon | Aha Studio contributors | Original work | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) | Application artwork |
+| `assets/app-icon/soundcraft.icns` | Aha Overtone application icon | Aha Studio contributors | Original work | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) | Application artwork |
+| `assets/app-icon/soundcraft.ico` | Aha Overtone application icon | Aha Studio contributors | Original work | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) | Application artwork |
+| `docs/brand/aha-overtone-logo-white.png` | Aha Overtone wordmark | Aha Studio contributors | Original work | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) | About and documentation |
+| `docs/brand/aha-overtone-logo-white.svg` | Aha Overtone wordmark | Aha Studio contributors | Original work | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) | About and documentation |
+| `docs/brand/aha-overtone-logo.png` | Aha Overtone wordmark | Aha Studio contributors | Original work | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) | About and documentation |
+| `docs/brand/aha-overtone-logo.svg` | Aha Overtone wordmark | Aha Studio contributors | Original work | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) | About and documentation |
+| `docs/brand/aha-overtone-mark-black.png` | Aha Overtone mark | Aha Studio contributors | Original work | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) | About and documentation |
+| `docs/brand/aha-overtone-mark-black.svg` | Aha Overtone mark | Aha Studio contributors | Original work | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) | About and documentation |
+| `docs/brand/aha-overtone-mark.png` | Aha Overtone mark | Aha Studio contributors | Original work | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) | About and documentation |
+| `docs/brand/aha-overtone-mark.svg` | Aha Overtone mark | Aha Studio contributors | Original work | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) | About and documentation |
+
+### Upstream history (not the current artwork)
+
+At eea91ad50924fb8076f096a63190b0a92d6ce3ea the following entries applied. Directory entries still cover any untouched files.
+
+> docs/brand/artcraft-logo.svg · ArtCraft Team · ArtCraft brand assets · ArtCraft brand terms (docs/brand/LICENSE-brand.txt)
+>
+> docs/brand/artcraft-logo.png · ArtCraft Team · ArtCraft brand assets · ArtCraft brand terms
+>
+> docs/brand/artcraft-logo-white.svg · ArtCraft Team · ArtCraft brand assets · ArtCraft brand terms
+>
+> docs/brand/artcraft-logo-white.png · ArtCraft Team · ArtCraft brand assets · ArtCraft brand terms
+>
+> docs/brand/artcraft-mark.svg · ArtCraft Team · ArtCraft brand assets · ArtCraft brand terms
+>
+> docs/brand/artcraft-mark.png · ArtCraft Team · ArtCraft brand assets · ArtCraft brand terms
+>
+> docs/brand/artcraft-mark-black.svg · ArtCraft Team · ArtCraft brand assets · ArtCraft brand terms
+>
+> docs/brand/artcraft-mark-black.png · ArtCraft Team · ArtCraft brand assets · ArtCraft brand terms
+>
+> assets/app-icon/icon.svg · SoundCraft contributors · original (hand-placed SVG paths; placeholder app icon) · MIT OR Apache-2.0
+>
+> assets/app-icon/soundcraft-1024.png · SoundCraft contributors · original, rendered from icon.svg · MIT OR Apache-2.0
+>
+> assets/app-icon/soundcraft-macos-512.png · SoundCraft contributors · original, rendered from icon.svg · MIT OR Apache-2.0
+>
+> assets/app-icon/soundcraft.icns · SoundCraft contributors · original, rendered from icon.svg · MIT OR Apache-2.0
+>
+> assets/app-icon/soundcraft.ico · SoundCraft contributors · original, rendered from icon.svg · MIT OR Apache-2.0
+>
+> assets/app-icon/hicolor/ · SoundCraft contributors · original, rendered from icon.svg (16–512 px PNGs and the scalable SVG) · MIT OR Apache-2.0
+>
+
+## Aha Overtone — channel artwork and provenance
+
+The following entries supersede descriptions of the corresponding upstream art and
+its generation above. Earlier credits apply to the original revisions, not the replacement
+bytes. Historical upstream authors and rights are retained. The Aha wordmarks use outlined
+Inter. See `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`. No trademark rights are granted.
+
+| Path | Title | Author | Source | Licence |
+|---|---|---|---|---|
+| `assets/app-icon/hicolor/128x128/apps/com.ahaos.studio.overtone.png` | Aha Overtone | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/16x16/apps/com.ahaos.studio.overtone.png` | Aha Overtone | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/24x24/apps/com.ahaos.studio.overtone.png` | Aha Overtone | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/256x256/apps/ai.storyteller.soundcraft-nightly.png` | Aha Overtone Nightly | Aha Studio contributors | Channel derivative of approved Aha RGBA exports | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/256x256/apps/com.ahaos.studio.overtone.nightly.png` | Aha Overtone Nightly | Aha Studio contributors | Channel derivative of approved Aha RGBA exports | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/256x256/apps/com.ahaos.studio.overtone.png` | Aha Overtone | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/32x32/apps/com.ahaos.studio.overtone.png` | Aha Overtone | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/48x48/apps/com.ahaos.studio.overtone.png` | Aha Overtone | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/512x512/apps/com.ahaos.studio.overtone.png` | Aha Overtone | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/64x64/apps/com.ahaos.studio.overtone.png` | Aha Overtone | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/scalable/apps/com.ahaos.studio.overtone.svg` | Aha Overtone | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/nightly-provenance.json` | Aha Overtone Nightly | Aha Studio contributors | Channel derivative of approved Aha RGBA exports | MIT OR Apache-2.0 |
+| `assets/app-icon/soundcraft-nightly-1024.png` | Aha Overtone Nightly | Aha Studio contributors | Channel derivative of approved Aha RGBA exports | MIT OR Apache-2.0 |
+| `assets/app-icon/soundcraft-nightly-macos-512.png` | Aha Overtone Nightly | Aha Studio contributors | Channel derivative of approved Aha RGBA exports | MIT OR Apache-2.0 |
+| `assets/app-icon/soundcraft-nightly.icns` | Aha Overtone Nightly | Aha Studio contributors | Channel derivative of approved Aha RGBA exports | MIT OR Apache-2.0 |
+| `assets/app-icon/soundcraft-nightly.ico` | Aha Overtone Nightly | Aha Studio contributors | Channel derivative of approved Aha RGBA exports | MIT OR Apache-2.0 |
+| `assets/app-icon/soundcraft-nightly.png` | Aha Overtone Nightly | Aha Studio contributors | Channel derivative of approved Aha RGBA exports | MIT OR Apache-2.0 |

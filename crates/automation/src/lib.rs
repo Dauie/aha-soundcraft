@@ -43,26 +43,20 @@ pub trait Backend {
 pub struct Headless {
     pub engine: Engine,
     roots: Option<Arc<AutomationRoots>>,
-    /// Plain `soundcraft-cli mcp` went headless: a method that needs the window says there is none
-    /// here rather than how to start one by hand.
+    /// A headless session can explicitly report that it has no attached window.
     no_window: bool,
 }
 
-/// What a `ui.*` method answers headless.
-const NEEDS_APP: &str = "needs the open SoundCraft window: open SoundCraft, let agents in (without the suite's AI-MCP \
-flag, Let AI agents use this window and Allow Agent Control on Preferences › AI Agents; with it, the ArtCraft Launcher's \
-Settings › AI agents switch), then run plain `soundcraft-cli mcp`";
-/// The same for plain `mcp`'s headless session, which looked for the window and found none.
-const NO_WINDOW: &str = "needs the open SoundCraft window, and this session has none: open SoundCraft and let agents \
-in (without the suite's AI-MCP flag, Let AI agents use this window and Allow Agent Control on Preferences › AI Agents; \
-with it, the ArtCraft Launcher's Settings › AI agents switch), then restart the MCP session, or start `soundcraft-cli mcp --when-closed launch`";
+const EXPLICIT_WINDOW_HELP: &str = "Start Stable Aha Overtone with `--control <port>`, then use \
+`aha-overtone-cli mcp --connect <port>` with the port announced at startup. If needed, set \
+`AHA_OVERTONE_CONTROL_TOKEN_FILE` for the CLI to the announced file path. Plain MCP stays headless.";
 
 impl Headless {
     pub fn new(engine: Engine) -> Self {
         Headless { engine, roots: None, no_window: false }
     }
 
-    /// Plain `mcp`'s headless session: the window's methods say this session has none.
+    /// Make the headless refusal explicit that this session has no window.
     pub fn without_window(mut self) -> Self {
         self.no_window = true;
         self
@@ -75,12 +69,17 @@ impl Headless {
         self
     }
 
+    fn window_required(&self, method: &str) -> String {
+        let status = if self.no_window { ", and this session has none" } else { "" };
+        format!("`{method}` needs the open SoundCraft window{status}. {EXPLICIT_WINDOW_HELP}")
+    }
+
     fn answer(&mut self, method: &str, params: Value) -> Result<Value, String> {
         match method {
             "engine.execute" | "command" => {
                 let id = params.get("command").or_else(|| params.get("id")).and_then(Value::as_str).ok_or("`command` required")?;
                 if soundcraft_engine::cmd::needs_window(id) {
-                    return Err(format!("`{id}` {}", if self.no_window { NO_WINDOW } else { NEEDS_APP }));
+                    return Err(self.window_required(id));
                 }
                 let p = params.get("params").cloned().unwrap_or(json!({}));
                 let r = self.engine.execute(id, &p).map_err(|e| e.to_string());
@@ -95,7 +94,7 @@ impl Headless {
             }
             #[cfg(not(target_arch = "wasm32"))]
             agents::FOLDERS_METHOD => Ok(agents::folders_answer(self.roots.as_deref())),
-            m if m.starts_with("ui.") => Err(format!("`{m}` {}", if self.no_window { NO_WINDOW } else { NEEDS_APP })),
+            m if m.starts_with("ui.") => Err(self.window_required(m)),
             other => Err(format!("unknown method `{other}`")),
         }
     }
@@ -149,9 +148,9 @@ pub enum RemoteError {
     /// The host name didn't resolve.
     #[error("{addr}: {source}")]
     Resolve { addr: String, source: io::Error },
-    #[error("cannot reach SoundCraft at {addr}: no addresses found")]
+    #[error("cannot reach Aha Overtone at {addr}: no addresses found")]
     NoAddress { addr: String },
-    #[error("cannot reach SoundCraft at {addr}: {source}")]
+    #[error("cannot reach Aha Overtone at {addr}: {source}")]
     Unreachable { addr: String, source: io::Error },
     /// Reading or writing the connection failed.
     #[error(transparent)]
@@ -223,6 +222,9 @@ pub struct Remote {
     /// The file that holds that token, when the person named one (`--token-file`).
     #[cfg(not(target_arch = "wasm32"))]
     control_token_file: Option<std::path::PathBuf>,
+    /// The caller's validated edition profile, never a guess at the original settings.
+    #[cfg(not(target_arch = "wasm32"))]
+    control_profile: Option<std::path::PathBuf>,
     /// When the app last answered on the open connection: a `--control` connection idle for long
     /// enough is dropped, as the app closes it without telling us.
     #[cfg(not(target_arch = "wasm32"))]
@@ -248,6 +250,8 @@ impl Remote {
             #[cfg(not(target_arch = "wasm32"))]
             control_token_file: None,
             #[cfg(not(target_arch = "wasm32"))]
+            control_profile: None,
+            #[cfg(not(target_arch = "wasm32"))]
             last_reply: None,
         }
     }
@@ -259,6 +263,13 @@ impl Remote {
     #[cfg(not(target_arch = "wasm32"))]
     pub fn control(target: &ControlTarget, token_file: Option<std::path::PathBuf>) -> Self {
         Remote { control_port: Some(target.port), control_token_file: token_file, ..Remote::new(target) }
+    }
+
+    /// Look for a default token in the caller's validated edition profile.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn with_control_profile(mut self, profile: Option<std::path::PathBuf>) -> Self {
+        self.control_profile = profile;
+        self
     }
 
     /// The open window's agents channel on `127.0.0.1:port`, signed in with `token` (from the
@@ -274,6 +285,7 @@ impl Remote {
             max_request: Some(craft_automation::security::MAX_REQUEST_BYTES),
             control_port: None,
             control_token_file: None,
+            control_profile: None,
             last_reply: None,
         };
         r.connection()?;
@@ -297,7 +309,7 @@ impl Remote {
             #[cfg(not(target_arch = "wasm32"))]
             let tokens = match (&self.token, self.control_port) {
                 (Some(token), _) => Ok(control_token::Candidates { tokens: vec![token.clone()], unread: vec![] }),
-                (None, Some(port)) => control_token::candidates(self.control_token_file.as_deref(), profile::config_dir().as_deref(), port),
+                (None, Some(port)) => control_token::candidates(self.control_token_file.as_deref(), self.control_profile.as_deref(), port),
                 (None, None) => Ok(control_token::Candidates { tokens: vec![], unread: vec![] }),
             };
             #[cfg_attr(target_arch = "wasm32", allow(unused_mut))]
@@ -564,6 +576,13 @@ mod tests {
         let mut h = Headless::new(Engine::default());
         let e = h.call("engine.execute", json!({"command": "window.plugin", "params": {"track": 1, "slot": 0}})).unwrap_err();
         assert!(e.contains("needs the open SoundCraft window"), "{e}");
+        let no_window = Headless::new(Engine::default()).without_window().call("ui.inspect", json!({})).unwrap_err();
+        for message in [e, no_window] {
+            assert!(message.contains("Stable Aha Overtone with `--control <port>`"), "{message}");
+            assert!(message.contains("`aha-overtone-cli mcp --connect <port>`"), "{message}");
+            assert!(message.contains("Plain MCP stays headless."), "{message}");
+            assert!(!message.contains("Launcher") && !message.contains("Preferences"), "{message}");
+        }
         // A typo is not a window command: it stays an unknown command.
         let e = h.call("engine.execute", json!({"command": "window.plguin"})).unwrap_err();
         assert!(e.contains("unknown command"), "{e}");
@@ -574,7 +593,7 @@ mod tests {
         let mut r = Remote::new(&ControlTarget { host: Some("127.0.0.1".into()), port: 1 });
         let e = r.request("session.inspect", json!({})).unwrap_err();
         assert!(matches!(e, RemoteError::Unreachable { .. }), "{e:?}");
-        assert!(e.to_string().starts_with("cannot reach SoundCraft at 127.0.0.1:1: "), "{e}");
+        assert!(e.to_string().starts_with("cannot reach Aha Overtone at 127.0.0.1:1: "), "{e}");
     }
 
     #[test]

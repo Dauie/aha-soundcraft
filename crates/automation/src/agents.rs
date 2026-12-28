@@ -28,11 +28,11 @@ use soundcraft_engine::file_access::{self, AutomationRoots};
 use crate::{Backend, Headless, Remote};
 
 /// The id the ArtCraft Launcher's app list names SoundCraft by (its catalog id).
-pub const LAUNCHER_APP_ID: &str = "soundcraft";
+pub const LAUNCHER_APP_ID: &str = "com.ahaos.studio.overtone.disabled";
 /// The app's name in messages and its default agent folder (`Documents/ArtCraft/Agents/SoundCraft`).
-pub const APP_NAME: &str = "SoundCraft";
+pub const APP_NAME: &str = "Aha Overtone";
 /// The desktop app's file name beside the CLI (without `.exe`).
-pub const APP_EXE: &str = "soundcraft";
+pub const APP_EXE: &str = "aha-overtone";
 /// The agent settings in the settings folder: `{"controlPort", "readRoot", "writeRoot",
 /// "whenAppClosed", "allowAgentControl"}` (`craft_control::agents::AgentSettings`). The app writes it
 /// when they change, so `soundcraft-cli mcp` reads the current choice before every tool call.
@@ -111,8 +111,8 @@ pub fn write_settings(dir: &Path, settings: &AgentSettings, connect_agents: bool
 /// Whether the person lets agents use SoundCraft now: with the suite's `AI-MCP` flag only the
 /// ArtCraft Launcher's switch decides; without it SoundCraft's own consent `connect_agents`
 /// ([`read_agents`]). Allow Agent Control off still refuses agents either way.
-pub fn allowed_now(connect_agents: bool) -> bool {
-    shared::agents_allowed(shared::mcp_flag(), shared::launcher_allows(LAUNCHER_APP_ID), connect_agents)
+pub fn allowed_now(_connect_agents: bool) -> bool {
+    false // No launcher or legacy consent source.
 }
 
 /// What a session with these folders may read and write: the read folder, and the write folder,
@@ -166,11 +166,9 @@ pub fn folders_answer(roots: Option<&AutomationRoots>) -> Value {
     }
 }
 
-/// Starts the desktop app beside this executable (`soundcraft-cli` and `soundcraft` ship
-/// together); `None` when this install has none.
+/// No implicit executable discovery or launcher authority.
 pub fn launcher() -> Option<shared::LaunchFn> {
-    let cli = std::env::current_exe().ok()?;
-    shared::launcher(&cli, APP_EXE)
+    None
 }
 
 /// Makes a fresh headless session, with the CLI's own options applied.
@@ -211,7 +209,7 @@ impl LiveConfig {
             launch: None,
             launch_timeout: shared::LAUNCH_TIMEOUT,
             allowed: allowed_now,
-            default_folder: shared::default_folder(APP_NAME),
+            default_folder: None,
             headless,
         }
     }

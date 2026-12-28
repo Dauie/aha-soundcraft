@@ -997,6 +997,14 @@ impl Engine {
         self.saved = Arc::clone(&self.doc);
     }
 
+    /// The browser finished writing this snapshot, not necessarily the version now on screen.
+    pub fn browser_file_written(&mut self, snapshot: Arc<Session>, name: String) {
+        self.path = Some(name);
+        self.dirty = !same_document(&snapshot, &self.doc);
+        self.dirty_at.set((self.revision, self.dirty));
+        self.saved = snapshot;
+    }
+
     pub fn can_undo(&self) -> bool {
         !self.undo.is_empty()
     }

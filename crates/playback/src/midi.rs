@@ -842,7 +842,7 @@ mod backend {
     use std::sync::Arc;
     use std::sync::atomic::AtomicBool;
 
-    const CLIENT: &str = "SoundCraft";
+    const CLIENT: &str = "Aha Overtone";
 
     #[derive(Default)]
     pub(super) struct Backend {

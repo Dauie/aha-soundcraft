@@ -9,6 +9,7 @@ mod app;
 mod args;
 mod catalog;
 mod convert;
+mod edition_settings;
 mod error;
 mod info;
 pub mod logger;
@@ -69,10 +70,15 @@ where
 /// Like [`run`], letting the binary configure its process-wide plugin scanners before dispatch.
 /// A scanner with no cache folder still runs in a helper process.
 pub fn run_with_scanner(args: &[OsString], out: &mut dyn Write, err: &mut dyn Write, enable: impl FnOnce(Option<PathBuf>)) -> i32 {
+    let command = if args.first().is_some_and(|a| a == "help") { args.get(1) } else { args.first() }.and_then(|a| a.to_str());
+    if studio_inherited(command) || args.iter().take_while(|a| *a != "--").any(|a| studio_reserved(a, command == Some("mcp"))) {
+        let _ = writeln!(err, "Launcher, control and profile options are not supported in this edition.");
+        return 2;
+    }
     // The Launcher's Nightly protocol belongs to the GUI alone. Refuse it here, with a usage error,
     // before the subcommand is parsed: `soundcraft-cli` never opens a profile root or a window.
     if let Some(flag) = launcher_protocol_flag(args) {
-        let _ = writeln!(err, "soundcraft-cli: {flag} belongs to SoundCraft Nightly; this is the command-line tool");
+        let _ = writeln!(err, "{}: {flag} belongs to the desktop app; this is the command-line tool", env!("AHA_CLI_COMMAND"));
         return 2;
     }
     // Help and the version (`help`, `-h`, `<subcommand> --help`, `-V`) come back as errors too.
@@ -84,11 +90,17 @@ pub fn run_with_scanner(args: &[OsString], out: &mut dyn Write, err: &mut dyn Wr
             return e.exit_code();
         }
     };
-    let settings = session_settings(&cli.command, session::settings_dir);
+    let settings = match session_settings(&cli.command, edition_settings::selected_profile) {
+        Ok(settings) => settings,
+        Err(e) => {
+            outln!(err, "error: {e}");
+            return 1;
+        }
+    };
     // A scan replaces the catalog it writes. Keep the CLI's searches separate from the desktop's.
-    enable(settings.as_ref().map(|dir| dir.join("cli-plugin-scan")));
+    enable(settings.as_deref().and_then(edition_settings::scan_cache));
     match dispatch(cli.command, settings.as_deref(), out, err) {
-        Ok(()) => 0,
+        Ok(code) => code,
         Err(e) => {
             outln!(err, "error: {e}");
             1
@@ -98,14 +110,14 @@ pub fn run_with_scanner(args: &[OsString], out: &mut dyn Write, err: &mut dyn Wr
 
 /// Only these local commands have a settings folder for the whole run. MCP applies its roots
 /// per call, so it must never give the process-wide scanners access to that folder.
-fn session_settings(command: &Command, resolve: impl FnOnce() -> Option<PathBuf>) -> Option<PathBuf> {
+fn session_settings(command: &Command, resolve: impl FnOnce() -> Result<Option<PathBuf>, CliError>) -> Result<Option<PathBuf>, CliError> {
     match command {
         Command::Run(_) | Command::Script(_) => resolve(),
-        _ => None,
+        _ => Ok(None),
     }
 }
 
-fn dispatch(command: Command, settings: Option<&Path>, out: &mut dyn Write, err: &mut dyn Write) -> Result<(), CliError> {
+fn dispatch(command: Command, settings: Option<&Path>, out: &mut dyn Write, err: &mut dyn Write) -> Result<i32, CliError> {
     match command {
         Command::Info(a) => info(&a, out, err)?,
         Command::Convert(a) => convert(&a, out)?,
@@ -122,7 +134,7 @@ fn dispatch(command: Command, settings: Option<&Path>, out: &mut dyn Write, err:
             }
         }
     }
-    Ok(())
+    Ok(0)
 }
 
 #[cfg(test)]
@@ -130,7 +142,7 @@ mod scan_tests {
     use super::*;
 
     #[test]
-    fn only_local_sessions_resolve_persistent_scan_settings() -> Result<(), clap::Error> {
+    fn only_local_sessions_resolve_persistent_scan_settings() -> Result<(), Box<dyn std::error::Error>> {
         // Even looking up the directory can write a probe beside a portable executable.
         let cases: &[(&[&str], bool)] = &[
             (&["run"], true),
@@ -144,10 +156,10 @@ mod scan_tests {
             let cli = parse(&args.iter().map(OsString::from).collect::<Vec<_>>())?;
             let settings = session_settings(&cli.command, || {
                 assert!(local, "{args:?} must not probe a profile for scans");
-                Some(PathBuf::from("profile"))
-            });
+                Ok(Some(PathBuf::from("profile")))
+            })?;
             assert_eq!(settings.is_some(), local, "{args:?}");
-            assert_eq!(session_settings(&cli.command, || None), None, "no settings folder: {args:?}");
+            assert_eq!(session_settings(&cli.command, || Ok(None))?, None, "no settings folder: {args:?}");
         }
         Ok(())
     }
@@ -169,7 +181,7 @@ mod launcher_protocol_tests {
             let code = run(args.iter().map(OsString::from), &mut out, &mut err);
             assert_eq!(code, 2, "{args:?}");
             let message = String::from_utf8_lossy(&err);
-            assert!(message.contains("SoundCraft Nightly"), "{args:?}: {message}");
+            assert!(message.contains("Launcher, control and profile options are not supported in this edition."), "{args:?}: {message}");
         }
     }
 
@@ -179,4 +191,38 @@ mod launcher_protocol_tests {
         assert_eq!(launcher_protocol_flag(&args), None);
         assert_eq!(launcher_protocol_flag(&[OsString::from("--profile-root"), OsString::from("/p")]), Some("--profile-root"));
     }
+}
+
+fn studio_reserved(arg: &std::ffi::OsStr, mcp: bool) -> bool {
+    let text = arg.to_string_lossy();
+    let key = text.split('=').next().unwrap_or_default();
+    matches!(key, "--launch-profile" | "--profile-root" | "--control" | "--bridge") || key.starts_with("--control-")
+        || (!mcp && (matches!(key, "--connect" | "--when-closed") || key.starts_with("--automation-")))
+}
+
+#[test]
+fn studio_rejects_implicit_control_and_launcher_options() {
+    for flag in ["--control=9111", "--launch-profile", "--profile-root=x", "--control-token-file=x"] {
+        assert!(studio_reserved(std::ffi::OsStr::new(flag), false));
+        assert!(studio_reserved(std::ffi::OsStr::new(flag), true));
+    }
+    for flag in ["--connect", "--automation-read-root"] {
+        assert!(studio_reserved(std::ffi::OsStr::new(flag), false));
+        assert!(!studio_reserved(std::ffi::OsStr::new(flag), true));
+    }
+    assert!(!studio_reserved(std::ffi::OsStr::new("--version"), false));
+}
+
+fn studio_inherited(command: Option<&str>) -> bool {
+    ["SOUNDCRAFT", "AHA_OVERTONE", "AHA_OVERTONE_NIGHTLY"].iter().any(|prefix| {
+        ["CONTROL_PORT", "CONTROL_TOKEN", "CONTROL_TOKEN_FILE", "PROFILE_DIR", "PROFILE_ROOT", "CONFIG_DIR",
+         "AUTOMATION_READ_ROOT", "AUTOMATION_WRITE_ROOT"].iter().any(|suffix| {
+            let allowed = matches!((command, *prefix, *suffix),
+                (Some("app"), "AHA_OVERTONE", "CONTROL_PORT" | "CONTROL_TOKEN_FILE")
+                | (Some("mcp"), "AHA_OVERTONE", "CONTROL_PORT" | "CONTROL_TOKEN_FILE" | "CONFIG_DIR")
+                | (Some("mcp"), "SOUNDCRAFT", "CONFIG_DIR")
+                | (Some("run" | "script"), "AHA_OVERTONE", "CONFIG_DIR"));
+            !allowed && std::env::var_os(format!("{prefix}_{suffix}")).is_some()
+        })
+    })
 }
